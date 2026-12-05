@@ -15,6 +15,9 @@ class TestCase < ApplicationRecord
   validate :it_tested_on_not_in_future
 
   scope :it_checked, -> { where.not(it_status: :untested) }
+  # 客戶喺 UAT 要測嘅；其餘係 IT 內部試過就算（技術嘢、邊界情況），唔入 round
+  scope :for_client, -> { where(client_tests: true) }
+  scope :internal_only, -> { where(client_tests: false) }
 
   def it_status_label = IT_STATUS_LABELS.fetch(it_status)
   def it_checked? = !it_untested?

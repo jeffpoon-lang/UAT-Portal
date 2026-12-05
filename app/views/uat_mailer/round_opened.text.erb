@@ -1,0 +1,10 @@
+你好，
+
+「<%= @project.name %>」嘅 UAT Round <%= @round.number %> 已經開咗，可以開始測試，總共 <%= @round.test_results.size %> 條。
+<% fixed = @round.test_results.map(&:previous_fix).compact -%>
+<% if fixed.any? -%>
+
+上一輪報嘅問題已經改咗 <%= fixed.size %> 條，每條改咗乜喺 portal 都睇到。
+<% end -%>
+
+<%= portal_project_uat_round_url(@project, @round) %>

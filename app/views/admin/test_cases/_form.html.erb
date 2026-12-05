@@ -8,6 +8,13 @@
   <%= f.field :title, "標題" do %><%= f.text_field :title %><% end %>
   <%= f.field :steps, "步驟", optional: true do %><%= f.text_area :steps, rows: 4 %><% end %>
   <%= f.field :expected, "預期結果" do %><%= f.text_area :expected, rows: 2 %><% end %>
+  <label class="flex items-start gap-3 rounded-lg border border-line p-3">
+    <%= f.check_box :client_tests, class: "mt-0.5" %>
+    <span class="text-sm">
+      <span class="font-medium text-fg">客戶要測（放入 UAT round）</span>
+      <span class="block text-fg-muted">只揀客戶睇得明、同佢日常用法有關嘅功能，例如「學員可以寫稿」。技術嘢（權限、出錯處理、資料唔會蝕）IT 內部試過就夠，唔使剔，客戶唔會見到要測。</span>
+    </span>
+  </label>
   <fieldset class="space-y-4 border-t border-line pt-4">
     <legend class="section-title">IT 測試紀錄</legend>
     <p class="hint">交 UAT 之前你自己試過嘅結果。客戶喺 portal 只會見到「IT 已測通過」嗰啲同埋備註；未測同未過嘅唔會顯示。</p>

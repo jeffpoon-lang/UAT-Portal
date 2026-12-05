@@ -1,5 +1,5 @@
 class Admin::ProjectsController < Admin::BaseController
-  before_action :set_project, only: %i[show edit update]
+  before_action :set_project, only: %i[show edit update go_live]
 
   def index
     @projects = Project.includes(:client).order(updated_at: :desc)
@@ -28,6 +28,14 @@ class Admin::ProjectsController < Admin::BaseController
     else
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  # UAT 簽咗、已經正式上線
+  def go_live
+    @project.go_live!
+    redirect_to admin_project_path(@project), notice: "已轉做 Maintenance（由 #{@project.maintenance_start_on.strftime("%Y-%m-%d")} 起）", status: :see_other
+  rescue UatRound::NotAllowed => e
+    redirect_to admin_project_path(@project), alert: e.message, status: :see_other
   end
 
   private

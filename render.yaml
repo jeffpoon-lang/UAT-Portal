@@ -19,3 +19,12 @@ services:
         sync: false
       - key: OPENAI_API_KEY
         sync: false
+      # 通知 email（可選，冇填就唔寄）：Gmail 用 smtp.gmail.com / 587 / App password
+      - key: SMTP_ADDRESS
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

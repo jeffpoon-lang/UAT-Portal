@@ -1,0 +1,5 @@
+<%= @sign_off.signer_name %> 已經喺 <%= @sign_off.signed_at.in_time_zone.strftime("%Y-%m-%d %H:%M") %> 簽署「<%= @project.name %>」嘅 UAT（<%= @sign_off.doc_number %>）。
+
+Project 已經轉做 Launch 階段。下一步：安排正式上線，上線後喺 project 度轉做 Maintenance。
+
+<%= admin_sign_off_url(@sign_off) %>

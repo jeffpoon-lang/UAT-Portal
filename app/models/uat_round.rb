@@ -21,6 +21,8 @@ class UatRound < ApplicationRecord
   def all_answered? = test_results.none?(&:status_pending?)
   def all_passed? = test_results.any? && test_results.all?(&:status_pass?)
   def failing_results = test_results.reject(&:status_pass?)
+  # 客報咗 Fail／測唔到，IT 未回覆
+  def unanswered_problems = test_results.select(&:needs_fix?)
 
   def counts
     TestResult.statuses.keys.index_with { |s| test_results.count { |r| r.status == s } }

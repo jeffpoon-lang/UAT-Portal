@@ -14,10 +14,36 @@
 <% end %>
 
 <% if @project.uat_accepted? %>
-  <%= callout(:success, css: "mb-6") do %>
-    <p class="font-medium">UAT 已於 <%= @project.uat_accepted_on.strftime("%Y-%m-%d") %> 驗收完成</p>
-    <% if @project.phase_maintenance? %><p class="mt-0.5">而家係 Maintenance 階段：有問題或者要改動，可以喺下面開 ticket。</p><% end %>
-  <% end %>
+  <% sign_off = @project.latest_sign_off %>
+  <% live = @project.phase_maintenance? %>
+  <section class="card mb-6" aria-labelledby="next-heading">
+    <div class="card-header"><h2 id="next-heading" class="section-title">UAT 已於 <%= @project.uat_accepted_on.strftime("%Y-%m-%d") %> 驗收完成，下一步</h2></div>
+    <ol class="divide-y divide-line">
+      <li class="flex items-start gap-3 px-4 py-3 sm:px-5">
+        <%= icon("circle-check", class: "mt-0.5 size-5 shrink-0 text-emerald-600") %>
+        <span class="min-w-0 flex-1 text-sm">
+          <span class="font-medium text-fg">驗收已簽署</span>
+          <% if sign_off %>
+            <span class="block text-fg-muted">驗收證書 <%= link_to sign_off.doc_number, portal_sign_off_path(sign_off), class: "link" %>：可以列印或者存做 PDF 留底。</span>
+          <% end %>
+        </span>
+      </li>
+      <li class="flex items-start gap-3 px-4 py-3 sm:px-5">
+        <%= icon(live ? "circle-check" : "clock", class: "mt-0.5 size-5 shrink-0 #{live ? "text-emerald-600" : "text-fg-subtle"}") %>
+        <span class="min-w-0 flex-1 text-sm">
+          <span class="font-medium text-fg"><%= live ? "已正式上線" : "IT 安排正式上線" %></span>
+          <span class="block text-fg-muted"><%= live ? "由 #{@project.maintenance_start_on&.strftime("%Y-%m-%d")} 起進入 Maintenance。" : "將測試過嘅版本放上正式網站，完成後會通知你。網址同帳戶資料會放喺「系統資料」。" %></span>
+        </span>
+      </li>
+      <li class="flex items-start gap-3 px-4 py-3 sm:px-5">
+        <%= icon("life-buoy", class: "mt-0.5 size-5 shrink-0 text-fg-subtle") %>
+        <span class="min-w-0 flex-1 text-sm">
+          <span class="font-medium text-fg">之後有問題或者想改</span>
+          <span class="block text-fg-muted">喺下面「報問題／要求改動」開 ticket，唔使再用 WhatsApp 逐樣講，處理進度喺度睇到。</span>
+        </span>
+      </li>
+    </ol>
+  </section>
 <% end %>
 
 <% show_system = @project.system_links.any? || @project.support_notes.present? %>
@@ -94,7 +120,7 @@
     <ul class="divide-y divide-line border-t border-line">
       <% @project.test_cases.each do |tc| %>
         <li class="px-4 py-3 sm:px-5">
-          <p class="flex items-baseline gap-2"><span class="code-chip shrink-0"><%= tc.code %></span><span class="text-sm font-medium text-fg"><%= tc.title %></span></p>
+          <p class="flex items-baseline gap-2"><span class="code-chip shrink-0"><%= tc.code %></span><span class="text-sm font-medium text-fg"><%= tc.title %></span><% unless tc.client_tests %><span class="shrink-0"><%= badge("IT 內部測試", :neutral) %></span><% end %></p>
           <% if tc.expected.present? %><p class="mt-1 text-sm whitespace-pre-line text-fg-muted">預期：<%= tc.expected %></p><% end %>
           <%= render "shared/it_check", test_case: tc %>
         </li>

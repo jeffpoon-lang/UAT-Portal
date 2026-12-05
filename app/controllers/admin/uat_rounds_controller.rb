@@ -3,6 +3,7 @@ class Admin::UatRoundsController < Admin::BaseController
 
   def create
     round = @project.open_next_round!
+    UatMailer.round_opened(round).deliver_later
     redirect_to admin_project_uat_round_path(@project, round), notice: "已開 Round #{round.number}，客戶可以開始測試"
   rescue UatRound::NotAllowed => e
     redirect_to admin_project_path(@project), alert: e.message

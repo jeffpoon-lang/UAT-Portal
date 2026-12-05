@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -191,6 +191,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.integer "it_status", default: 0, null: false
     t.text "it_note"
     t.date "it_tested_on"
+    t.boolean "client_tests", default: true, null: false
     t.index ["project_id", "code"], name: "index_test_cases_on_project_id_and_code", unique: true
     t.index ["project_id"], name: "index_test_cases_on_project_id"
   end
@@ -202,6 +203,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_120000) do
     t.text "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "fix_note"
+    t.datetime "fixed_at"
     t.index ["test_case_id"], name: "index_test_results_on_test_case_id"
     t.index ["uat_round_id", "test_case_id"], name: "index_test_results_on_uat_round_id_and_test_case_id", unique: true
     t.index ["uat_round_id"], name: "index_test_results_on_uat_round_id"

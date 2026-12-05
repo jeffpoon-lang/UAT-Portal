@@ -6,5 +6,8 @@ class Admin::DashboardController < Admin::BaseController
     @pending_crs = ChangeRequest.status_pending.includes(project: :client).order(:created_at)
     @rounds_to_fix = UatRound.status_changes_requested.includes(project: [ :client, :uat_rounds ]).order(:closed_at)
                              .select { |r| r.project.latest_round == r }
+    # 客仲測緊，但已經報咗問題未回覆（唔使等佢交晒先知）
+    @rounds_with_problems = UatRound.status_open.includes(:project, test_results: :test_case).order(:opened_at)
+                                    .select { |r| r.unanswered_problems.any? }
   end
 end

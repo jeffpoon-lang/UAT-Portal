@@ -6,10 +6,11 @@ Sign-off 記錄用 Rust（`seal/`）計 SHA-256 hash chain，改過任何一條�
 ## 流程
 
 1. 你（admin）建客戶、project、test case，撳「開 Round 1」。交 UAT 之前可以喺每條 test case 記低「IT 測試紀錄」（通過／未過、日期、備註），或者一次過將未記錄嘅全部記做通過；客喺 portal 每條旁邊見到「IT 已測通過」，未測同未過嘅唔會顯示
-2. 客喺 portal 逐條剔 Pass／Fail／測唔到，寫 comment、上載截圖
-3. 有 fail → 客撳「提交，等 IT 修正」→ 你改好開下一個 round
+   每條 test case 可以揀「客戶要測」定「只係內部測」：技術嘢（權限、出錯處理、資料唔會蝕）IT 試過就夠，唔入 UAT round，客只測佢睇得明嘅功能
+2. 客喺 portal 逐條剔 Pass／Fail／測唔到，寫 comment、上載截圖。客一報 Fail／測唔到，你即刻收到 email，Dashboard 都會列出邊條未回覆
+3. 你改好之後喺 round 頁嗰條下面寫低「改咗乜」：round 仲開住嘅話，嗰條變返未測，客收到 email 再試；客已經交咗 round 嘅話，下一個 round 會顯示上一輪嘅問題同修正。有 fail → 客撳「提交，等 IT 修正」→ 你改好開下一個 round（客收到 email）
 4. 超出合約 round 數 → 開 CR，客簽咗你撳批核，先開到新 round
-5. 全部 pass → 客輸入全名、剔確認、簽署 → 出 UAT-{CLIENT}-{NNN} 證書，project 自動去 Launch
+5. 全部 pass → 客輸入全名、剔確認、簽署 → 出 UAT-{CLIENT}-{NNN} 證書，project 自動去 Launch，你收到 email。客 portal 顯示「下一步」（證書、IT 安排上線、之後開 ticket）；正式上線後喺 project 頁撳「已正式上線，轉做 Maintenance」
 6. Sign-offs 頁撳「驗證成條 chain」→ Rust 由頭驗到尾，改過、刪過、調亂過都會報出嚟
 7. 上線後（Launch／Maintenance）客開 maintenance ticket（TKT-{CLIENT}-{NNN}），揀幾急、上載截圖
 8. 你記低每次處理用咗幾耐、做咗咩（客睇得到）；Dashboard 會提你有幾多張未解決、幾多張緊急
@@ -55,6 +56,7 @@ bin/dev                 # http://localhost:3000
 3. 填 `RAILS_MASTER_KEY`（`config/master.key` 內容）、`ADMIN_EMAIL`、`ADMIN_PASSWORD`
 4. Dockerfile 會先 build Rust 再 build Rails；開 server 前自動跑 migration
 5. Production 唔會落 demo data，只會用上面兩個變數建 admin
+6. 想收 email 通知（客報問題、交結果、簽署；同埋通知客修正咗、開咗新 round），再填 `SMTP_ADDRESS`、`SMTP_PORT`、`SMTP_USERNAME`、`SMTP_PASSWORD`，可選 `MAIL_FROM`、`APP_HOST`。用 Gmail 嘅話：`smtp.gmail.com`、`587`、你個 email、Google 帳戶開嘅 App password。冇填就唔寄，其他功能照用
 
 截圖存喺 `/rails/storage`，blueprint 已經掛咗永久 disk（Render 要 paid plan 先有 disk）。
 

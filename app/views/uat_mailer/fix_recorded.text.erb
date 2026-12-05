@@ -1,0 +1,14 @@
+你好，
+
+你喺「<%= @project.name %>」報嘅問題已經修正：
+
+<%= @result.test_case.code %> <%= @result.test_case.title %>
+改咗乜：
+<%= @result.fix_note %>
+
+<% if @round.status_open? -%>
+麻煩你再試一次呢條，喺 portal 揀返結果：
+<%= portal_project_uat_round_url(@project, @round) %>
+<% else -%>
+下一個 UAT round 開咗就會再通知你測試。
+<% end -%>

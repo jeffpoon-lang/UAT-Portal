@@ -79,7 +79,7 @@ class ExternalSignOffsTest < ActionDispatch::IntegrationTest
 
     sign_in_as users(:two)
     get portal_project_path(@project)
-    assert_select ".callout", text: /UAT 已於 2026-11-01 驗收完成/
+    assert_select "#next-heading", text: /UAT 已於 2026-11-01 驗收完成/
     assert_select "h2", text: "驗收簽署"
     assert_match "本系統符合驗收要求，同意上線。", response.body
     assert_select "summary", text: /驗收清單/

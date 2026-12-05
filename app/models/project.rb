@@ -30,6 +30,17 @@ class Project < ApplicationRecord
 
   def accepts_tickets? = Ticket::OPEN_PHASES.include?(phase)
 
+  # UAT 簽咗、正式上線之後：轉做 Maintenance，冇填開始日就當今日
+  def go_live!(on: Date.current)
+    raise UatRound::NotAllowed, "UAT 未驗收，未可以轉做 Maintenance" unless uat_accepted?
+    raise UatRound::NotAllowed, "已經係 Maintenance" if phase_maintenance?
+
+    update!(phase: :maintenance, maintenance_start_on: maintenance_start_on || on)
+  end
+
+  # 系統內最新嗰張 UAT 證書
+  def latest_sign_off = sign_offs.max_by(&:signed_at)
+
   def open_round = uat_rounds.detect(&:status_open?)
   def latest_round = uat_rounds.last
   def signed_off? = uat_rounds.any?(&:status_signed_off?)
@@ -51,6 +62,7 @@ class Project < ApplicationRecord
     return "UAT 已喺系統外簽署驗收，唔使再開 round" if accepted_externally?
     return "Round #{open_round.number} 仲未完" if open_round
     return "未有 test case" if test_cases.empty?
+    return "未有客戶要測嘅 test case" if test_cases.none?(&:client_tests)
     return "已用晒 #{allowed_uat_rounds} 個 round，要先開 CR 並批核" if uat_rounds.size >= allowed_uat_rounds
     nil
   end
@@ -61,7 +73,8 @@ class Project < ApplicationRecord
 
     transaction do
       round = uat_rounds.create!(number: uat_rounds.size + 1, opened_at: Time.current)
-      test_cases.each { |tc| round.test_results.create!(test_case: tc) }
+      # 只放客戶要測嘅；內部 test case 靠 IT 測試紀錄
+      test_cases.select(&:client_tests).each { |tc| round.test_results.create!(test_case: tc) }
       update!(phase: :uat) unless phase_uat?
       round
     end
