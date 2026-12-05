@@ -59,9 +59,17 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: ENV.fetch("APP_HOST", "uat-portal-ur56.onrender.com"), protocol: "https" }
 
-  # 通知 email：喺 Render 填 SMTP_ADDRESS 等環境變數先會寄（例如 Gmail：smtp.gmail.com + App password）。
-  # 冇填就唔寄，portal 照用得。
-  if ENV["SMTP_ADDRESS"].present?
+  # 通知 email。Render 免費版封咗 SMTP port，所以用 HTTPS email API：
+  # - Resend：填 RESEND_API_KEY 同 MAIL_FROM（要喺 Resend 驗證咗嘅 domain 嘅 email）
+  # - Brevo：填 BREVO_API_KEY 同 MAIL_FROM（喺 Brevo 驗證咗嘅寄件 email）
+  # 付費 plan 可以改用 SMTP_ADDRESS 等變數。全部冇填就唔寄，portal 照用得。
+  if ENV["RESEND_API_KEY"].present?
+    config.action_mailer.delivery_method = :resend
+    config.action_mailer.raise_delivery_errors = true
+  elsif ENV["BREVO_API_KEY"].present?
+    config.action_mailer.delivery_method = :brevo
+    config.action_mailer.raise_delivery_errors = true
+  elsif ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.raise_delivery_errors = true
     config.action_mailer.smtp_settings = {
