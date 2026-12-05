@@ -1,0 +1,12 @@
+<%= @project.client.name %> 喺「<%= @project.name %>」Round <%= @round.number %> 報咗問題：
+
+<%= @result.test_case.code %> <%= @result.test_case.title %>
+結果：<%= @result.status_label %>
+<% if @result.comment.present? %>
+客戶寫：
+<%= @result.comment %>
+<% end %>
+<% if @result.screenshots.attached? %>附咗 <%= @result.screenshots.count %> 張截圖。<% end %>
+
+改好之後，喺呢度寫低改咗乜，客戶會收到通知再測：
+<%= admin_project_uat_round_url(@project, @round) %>

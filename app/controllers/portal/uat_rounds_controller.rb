@@ -6,6 +6,7 @@ class Portal::UatRoundsController < Portal::BaseController
   # 有 test case fail：交返畀 IT 改
   def request_changes
     @round.request_changes!
+    UatMailer.round_submitted(@round).deliver_later
     redirect_to portal_project_path(@project), notice: "已提交 Round #{@round.number} 結果，IT 修正之後會開下一個 round。"
   rescue UatRound::NotAllowed => e
     redirect_to portal_project_uat_round_path(@project, @round), alert: e.message
@@ -19,6 +20,7 @@ class Portal::UatRoundsController < Portal::BaseController
     end
 
     sign_off = SignOff.sign!(round: @round, user: Current.user, signer_name: params[:signer_name])
+    UatMailer.signed_off(sign_off).deliver_later
     redirect_to portal_sign_off_path(sign_off), notice: "已完成 UAT sign-off（#{sign_off.doc_number}）"
   rescue UatRound::NotAllowed => e
     redirect_to portal_project_uat_round_path(@project, @round), alert: e.message

@@ -33,7 +33,10 @@ UAT Portal replaces that with one place where:
 
 - **Delivery phases**: each project moves through Requirement, Design, Development, SAT, UAT, Launch and Maintenance, shown as a progress bar to both sides.
 - **IT test record**: before handing over, the developer records their own result on each test case (pass or fail, date, note), one by one or all unrecorded cases at once. The client sees "IT 已測通過" beside the cases that passed; unrecorded and failed ones stay internal. This is kept apart from the client's own results.
-- **UAT rounds**: opening a round creates a result for every test case. Failed or blocked results need a comment. The submit panel updates live through Turbo Streams as the client works.
+- **Client vs internal test cases**: each test case is either for the client to test or internal only. Technical checks the developer has already run (permissions, error handling, data safety) stay out of the client's rounds, so the client only tests what they would recognise from daily use.
+- **Fix notes and notifications**: when the client reports a fail or a blocked case, the developer gets an email and the dashboard lists it. The developer writes what was fixed under that result: in an open round the case goes back to untested and the client is emailed to test it again; in a handed-back round the note shows beside the case in the next round. The client is also emailed when a new round opens, and the developer when a round is handed back or signed off.
+- **After sign-off**: the client's project page lists the next steps (the certificate, go-live, tickets afterwards), and the developer moves the project into Maintenance with one button once it is live.
+- **UAT rounds**: opening a round creates a result for every client test case. Failed or blocked results need a comment. The submit panel updates live through Turbo Streams as the client works.
 - **Round limits and change requests**: allowed rounds = rounds in the contract + rounds added by approved change requests (`CR-CLIENT-001`).
 - **Sealed sign-off**: when every test passes, the client signs with their full name. The results are frozen as canonical JSON, sealed by Rust and chained to the previous sign-off. The record is read-only and numbered `UAT-CLIENT-001`.
 - **Chain verification**: one button re-checks every sign-off from the first to the last and reports exactly which record broke and why.
@@ -179,7 +182,7 @@ Running on **Render's free tier** (Docker, Frankfurt) with **Neon's free Postgre
 - The `Dockerfile` builds and tests `uat-seal` in a Rust stage, then copies the binary into the Rails image. The container listens on `$PORT` as a non-root user.
 - Free Render instances have no persistent disk, so screenshots are stored in Postgres via [active_storage_db](https://github.com/blocknotes/active_storage_db).
 - Each boot runs `db:prepare`, then an idempotent seed that creates the admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`. No demo data is created in production.
-- Environment: `DATABASE_URL` (Neon direct connection, not the pooler, so migrations work), `RAILS_MASTER_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `WEB_CONCURRENCY=0` (single Puma process for 512 MB), and optionally `OPENAI_API_KEY`.
+- Environment: `DATABASE_URL` (Neon direct connection, not the pooler, so migrations work), `RAILS_MASTER_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `WEB_CONCURRENCY=0` (single Puma process for 512 MB), and optionally `OPENAI_API_KEY`. Email notifications need `SMTP_ADDRESS`, `SMTP_PORT`, `SMTP_USERNAME` and `SMTP_PASSWORD` (for Gmail: `smtp.gmail.com`, `587`, the address and an App password), plus optional `MAIL_FROM` and `APP_HOST`; without them nothing is sent and the rest works.
 - `render.yaml` describes the same setup as a Blueprint. Pushing to `main` redeploys automatically.
 - Render puts a free service to sleep after about 15 minutes without traffic, and waking it takes close to a minute. A small Cloudflare Worker in [`ops/keepalive`](ops/keepalive) requests `/up` every 10 minutes so that doesn't happen. That uses about 744 of the workspace's 750 free hours a month, so it only works while this is the workspace's only free web service.
 

@@ -9,6 +9,19 @@
 
 <div class="card card-body mb-8"><%= render "shared/phase_progress", project: @project, full: true %></div>
 
+<% if @project.uat_accepted? && !@project.phase_maintenance? %>
+  <%= callout(:success, css: "-mt-4 mb-8") do %>
+    <p class="font-medium">UAT 已於 <%= @project.uat_accepted_on.strftime("%Y-%m-%d") %> 驗收<% if (s = @project.latest_sign_off) %>（<%= link_to s.doc_number, admin_sign_off_path(s), class: "underline" %>）<% end %>。下一步：</p>
+    <ol class="mt-1 list-decimal space-y-0.5 pl-5">
+      <li>安排正式上線，喺「系統資料」加網址同帳戶資料畀客戶。</li>
+      <li>上線之後撳下面個掣轉做 Maintenance：客戶 portal 會顯示保養期，佢可以開 ticket 報問題。</li>
+      <li>有月費維護嘅話，喺客戶頁設定維護計劃。</li>
+    </ol>
+    <%= button_to go_live_admin_project_path(@project), class: "btn btn-success btn-sm mt-3",
+          data: { turbo_confirm: "確定已經正式上線？Maintenance 會由#{@project.maintenance_start_on ? " #{@project.maintenance_start_on}" : "今日"}開始計。" } do %><%= icon("circle-check") %>已正式上線，轉做 Maintenance<% end %>
+  <% end %>
+<% end %>
+
 <div class="grid gap-8 lg:grid-cols-3">
   <div class="space-y-8 lg:col-span-2">
     <section aria-labelledby="uat-heading">
@@ -58,6 +71,8 @@
         </div>
       </div>
       <% if @project.test_cases.any? %>
+        <% internal = @project.test_cases.count { |tc| !tc.client_tests } %>
+        <p class="mb-1 text-sm text-fg-muted">客戶要測 <span class="tabular"><%= @project.test_cases.size - internal %></span> 條<% if internal.positive? %>，只係 IT 內部測 <span class="tabular"><%= internal %></span> 條（唔入 UAT round）<% end %>。</p>
         <p class="mb-3 text-sm text-fg-muted">IT 已測通過 <span class="tabular"><%= @project.test_cases.count(&:it_pass?) %>／<%= @project.test_cases.size %></span> 條<% failed = @project.test_cases.count(&:it_fail?) %><% if failed.positive? %>，未過 <span class="tabular"><%= failed %></span> 條<% end %>。客戶喺 portal 見到通過嗰啲。</p>
       <% end %>
       <% if @project.test_cases.empty? %>
@@ -71,7 +86,7 @@
                 <tr>
                   <td><span class="code-chip"><%= tc.code %></span></td>
                   <td class="min-w-48">
-                    <p class="font-medium"><%= tc.title %></p>
+                    <p class="font-medium"><%= tc.title %><% unless tc.client_tests %> <%= badge("只內部測", :neutral) %><% end %></p>
                     <%# IT 測試結果放喺標題下面，唔另開一欄，免得張表闊到要橫向捲 %>
                     <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-subtle"><%= it_check_badge(tc) %><% if tc.it_checked? %><span class="tabular"><%= tc.it_tested_on %></span><% end %></p>
                     <% if tc.it_note.present? %><p class="mt-1 text-xs whitespace-pre-line text-fg-muted"><%= tc.it_note %></p><% end %>

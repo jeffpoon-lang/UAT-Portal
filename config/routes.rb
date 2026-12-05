@@ -19,11 +19,14 @@ Rails.application.routes.draw do
     resources :monthly_updates, only: :create
     get "retention", to: "retention#show", as: :retention
     resources :projects, except: :destroy do
+      post :go_live, on: :member
       resources :test_cases, except: [ :index, :show ] do
         post :mark_it_passed, on: :collection
       end
       resources :uat_rounds, only: [ :create, :show ] do
         post :summarise, on: :member
+        # 客報咗問題之後，IT 寫低改咗乜
+        resources :fixes, only: :create, controller: "test_result_fixes"
       end
       resources :change_requests, only: [ :new, :create ] do
         member do

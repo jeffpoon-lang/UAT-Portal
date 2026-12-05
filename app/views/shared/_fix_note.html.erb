@@ -1,0 +1,17 @@
+<%# IT 對客報嘅問題寫低嘅修正。admin 同客戶兩邊都用。 %>
+<%# locals: (result:, audience: :client) -%>
+<% fix = result.fixed? ? result : (result.status_pending? || audience == :admin ? result.previous_fix : nil) %>
+<% if fix %>
+  <% earlier = fix != result %>
+  <%= callout(:success, css: "mt-3") do %>
+    <p class="font-medium">
+      <%= earlier ? "上一輪（Round #{fix.uat_round.number}）報咗#{fix.status_label}，IT 已修正" : "IT 已修正" %>
+      <span class="ml-1 text-xs font-normal opacity-80"><%= local_time(fix.fixed_at) %></span>
+    </p>
+    <% if earlier && fix.comment.present? %><p class="mt-1 text-xs whitespace-pre-line opacity-80">當時報嘅問題：<%= fix.comment %></p><% end %>
+    <p class="mt-1 whitespace-pre-line"><%= fix.fix_note %></p>
+    <% if audience == :client && result.status_pending? && result.uat_round.status_open? %>
+      <p class="mt-1 text-xs font-medium">麻煩再試一次，揀返結果。</p>
+    <% end %>
+  <% end %>
+<% end %>

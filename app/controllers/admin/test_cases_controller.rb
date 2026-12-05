@@ -40,5 +40,5 @@ class Admin::TestCasesController < Admin::BaseController
   private
     def set_project = @project = Project.find(params[:project_id])
     def set_test_case = @test_case = @project.test_cases.find(params[:id])
-    def test_case_params = params.expect(test_case: [ :code, :title, :steps, :expected, :source, :it_status, :it_tested_on, :it_note ])
+    def test_case_params = params.expect(test_case: [ :code, :title, :steps, :expected, :source, :client_tests, :it_status, :it_tested_on, :it_note ])
 end

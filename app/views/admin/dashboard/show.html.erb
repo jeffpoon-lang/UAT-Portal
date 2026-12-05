@@ -27,10 +27,18 @@
   </div>
 </section>
 
-<% if @pending_crs.any? || @rounds_to_fix.any? %>
+<% if @pending_crs.any? || @rounds_to_fix.any? || @rounds_with_problems.any? %>
   <section class="mb-8" aria-labelledby="todo-heading">
     <h2 id="todo-heading" class="section-title mb-3">等緊你</h2>
     <div class="list">
+      <% @rounds_with_problems.each do |round| %>
+        <% problems = round.unanswered_problems %>
+        <%= link_to admin_project_uat_round_path(round.project, round), class: "list-row" do %>
+          <%= badge("客報咗問題", :danger) %>
+          <span class="min-w-0 flex-1"><span class="font-medium text-fg"><%= round.project.name %></span> <span class="text-fg-subtle">· Round <%= round.number %> 測緊，<%= problems.map { |r| r.test_case.code }.join("、") %> 未回覆</span></span>
+          <%= icon("chevron-right", class: "size-4 text-fg-subtle") %>
+        <% end %>
+      <% end %>
       <% @rounds_to_fix.each do |round| %>
         <%= link_to admin_project_uat_round_path(round.project, round), class: "list-row" do %>
           <%= badge("要修正", :warning) %>

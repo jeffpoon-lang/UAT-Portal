@@ -12,6 +12,10 @@ class Portal::TestResultsController < Portal::BaseController
 
     saved = @result.save
     @round.test_results.reset
+    # 客啱啱報咗問題（由其他結果轉做 Fail／測唔到）就即刻通知你
+    if saved && Current.user.role_client? && @result.saved_change_to_status? && (@result.status_fail? || @result.status_blocked?)
+      UatMailer.problem_reported(@result).deliver_later
+    end
 
     respond_to do |format|
       format.turbo_stream do

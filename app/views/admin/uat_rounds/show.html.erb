@@ -46,9 +46,16 @@
   </section>
 <% end %>
 
+<% if (waiting = @round.unanswered_problems).any? %>
+  <%= callout(:warning, css: "mb-6") do %>
+    客報咗 <strong><%= waiting.size %></strong> 條問題未回覆：<%= waiting.map { |r| r.test_case.code }.join("、") %>。
+    改好之後喺嗰條下面寫低改咗乜，客戶會收到 email 再測。
+  <% end %>
+<% end %>
+
 <ul class="list">
   <% @round.test_results.each do |r| %>
-    <li class="px-4 py-4 sm:px-5">
+    <li id="<%= dom_id(r) %>" class="scroll-mt-20 px-4 py-4 sm:px-5">
       <div class="flex items-start justify-between gap-3">
         <p class="flex items-baseline gap-2"><span class="code-chip shrink-0"><%= r.test_case.code %></span><span class="font-medium text-fg"><%= r.test_case.title %></span></p>
         <%= result_badge(r) %>
@@ -56,6 +63,26 @@
       <% if r.comment.present? %><p class="prose-text mt-3 rounded-lg bg-subtle px-3 py-2"><%= r.comment %></p><% end %>
       <% if r.screenshots.attached? %>
         <%= render "shared/screenshots", attachments: r.screenshots, alt: r.test_case.code %>
+      <% end %>
+      <%= render "shared/fix_note", result: r, audience: :admin %>
+      <% if !@round.status_signed_off? && (r.status_fail? || r.status_blocked? || r.fixed?) %>
+        <% form = capture do %>
+          <%= form_with url: admin_project_uat_round_fixes_path(@project, @round), class: "mt-3 space-y-2" do |f| %>
+            <%= hidden_field_tag :test_result_id, r.id %>
+            <%= label_tag "fix_note_#{r.id}", "#{r.test_case.code} 改咗乜（客戶會睇到）", class: "block text-xs font-medium text-fg-subtle" %>
+            <%= text_area_tag :fix_note, r.fix_note, id: "fix_note_#{r.id}", rows: 2, required: true, class: "textarea w-full",
+                  placeholder: "例如：重新整理之後會顯示「重試」掣，冇收到回覆嘅訊息唔會扣額度" %>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <span class="text-xs text-fg-subtle"><%= @round.status_open? ? "儲存後呢條會變返「未測」，等客再試" : "開下一個 round 時客會見到" %></span>
+              <%= submit_tag (r.fixed? ? "更新修正" : "記低修正，通知客戶"), class: "btn btn-primary btn-sm", data: { turbo_submits_with: "儲存中…" } %>
+            </div>
+          <% end %>
+        <% end %>
+        <% if r.fixed? %>
+          <details class="mt-2"><summary class="cursor-pointer text-xs font-medium text-fg-subtle">改修正內容</summary><%= form %></details>
+        <% else %>
+          <%= form %>
+        <% end %>
       <% end %>
     </li>
   <% end %>

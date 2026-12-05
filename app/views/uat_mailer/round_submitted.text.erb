@@ -1,0 +1,8 @@
+<%= @project.client.name %> 交咗「<%= @project.name %>」Round <%= @round.number %> 嘅結果。
+
+<% @round.failing_results.each do |r| -%>
+- <%= r.test_case.code %> <%= r.test_case.title %>（<%= r.status_label %>）<% if r.comment.present? %>：<%= r.comment.squish.truncate(120) %><% end %>
+<% end -%>
+
+逐條寫低改咗乜，改好就開下一個 round：
+<%= admin_project_uat_round_url(@project, @round) %>
