@@ -147,7 +147,7 @@ class RetainerTest < ActiveSupport::TestCase
   end
 
   test "pause and resume enforce yearly limit and update retention signals" do
-    @plan.update!(plan_mode: :buffet, monthly_fee_hkd: 9800)
+    @plan.update!(plan_mode: :buffet, monthly_fee_hkd: 9800, starts_on: Date.new(2026, 1, 1))
     assert_equal 2, @plan.pauses_left_in_year(2026)
 
     pause = @plan.pause!(on: Date.new(2026, 3, 1), reason: "今個月放假")
