@@ -14,13 +14,38 @@
       <p class="text-sm text-fg-subtle">未設定。上線之後可以喺度設定月費、每月修改輪數同通知期。</p>
     <% else %>
       <dl class="grid grid-cols-2 gap-4 text-sm">
+        <div><dt class="text-xs text-fg-subtle">方案模式</dt><dd class="mt-0.5 font-semibold text-fg"><%= plan.plan_mode_label %></dd></div>
         <div><dt class="text-xs text-fg-subtle">月費</dt><dd class="mt-0.5 font-semibold text-fg tabular"><%= hkd(plan.monthly_fee_hkd) %></dd></div>
-        <div><dt class="text-xs text-fg-subtle">每月修改</dt><dd class="mt-0.5 font-semibold text-fg"><%= plan.included_rounds %> 輪 <span class="font-normal text-fg-muted">· 超出 <%= hkd(plan.extra_round_hkd) %>／輪</span></dd></div>
+        <% if plan.buffet? %>
+          <div><dt class="text-xs text-fg-subtle">進行中上限</dt><dd class="mt-0.5 font-semibold text-fg">每次 <%= plan.max_active_tickets %> 個任務</dd></div>
+        <% else %>
+          <div><dt class="text-xs text-fg-subtle">每月修改</dt><dd class="mt-0.5 font-semibold text-fg"><%= plan.included_rounds %> 輪 <span class="font-normal text-fg-muted">· 超出 <%= hkd(plan.extra_round_hkd) %>／輪</span></dd></div>
+        <% end %>
         <div><dt class="text-xs text-fg-subtle">開始日</dt><dd class="mt-0.5 font-semibold text-fg tabular"><%= plan.starts_on %></dd></div>
         <div><dt class="text-xs text-fg-subtle">通知期</dt><dd class="mt-0.5 font-semibold text-fg"><%= plan.notice_days %> 日<% if plan.quote_ref.present? %> <span class="code-chip ml-1"><%= plan.quote_ref %></span><% end %></dd></div>
       </dl>
 
       <%= render "shared/retainer_usage", plan: plan, today: Date.current, framed: false %>
+
+      <% if plan.paused? %>
+        <%= callout(:warning) do %>
+          <p>訂閱暫停中（自 <strong><%= plan.current_pause.paused_on %></strong> 起）<% if plan.current_pause.reason.present? %>：<%= plan.current_pause.reason %><% end %></p>
+          <%= form_with url: resume_admin_client_retainer_plan_path(client), class: "mt-3 flex flex-wrap items-end gap-2" do %>
+            <div><%= label_tag :resumed_on, "恢復日期", class: "label" %><%= date_field_tag :resumed_on, Date.current, class: "input" %></div>
+            <button class="btn btn-primary btn-sm">恢復訂閱</button>
+          <% end %>
+        <% end %>
+      <% elsif !plan.notice_given? %>
+        <%= form_with url: pause_admin_client_retainer_plan_path(client), class: "rounded-lg border border-dashed border-line-strong p-4" do %>
+          <p class="text-sm font-medium text-fg">暫停訂閱</p>
+          <p class="hint mt-0.5">今年仲可以暫停 <%= plan.pauses_left_in_year %> 次（每年上限 <%= RetainerPlan::MAX_PAUSES_PER_YEAR %> 次）。</p>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <div><%= label_tag :paused_on, "暫停日期", class: "label" %><%= date_field_tag :paused_on, Date.current, class: "input" %></div>
+            <div><%= label_tag :reason, "原因（可選）", class: "label" %><%= text_field_tag :reason, nil, class: "input", placeholder: "例如：今個月暫無新需求" %></div>
+          </div>
+          <button class="btn btn-secondary mt-3" <%= "disabled" if plan.pauses_left_in_year.zero? %> data-turbo-confirm="確定暫停此客戶嘅訂閱？">暫停訂閱</button>
+        <% end %>
+      <% end %>
 
       <% if plan.notice_given? %>
         <%= callout(:danger) do %>

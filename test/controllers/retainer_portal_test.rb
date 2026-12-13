@@ -128,4 +128,38 @@ class RetainerPortalTest < ActionDispatch::IntegrationTest
     get portal_retainer_path
     assert_redirected_to portal_projects_path
   end
+
+  test "admin configures a buffet plan, pauses and resumes it, and client sees status" do
+    sign_in_as users(:one)
+    post admin_client_retainer_plan_path(@client), params: { retainer_plan: {
+      plan_mode: "buffet", max_active_tickets: 1, monthly_fee_hkd: 9800,
+      included_rounds: 0, extra_round_hkd: 0, starts_on: Date.current.beginning_of_month, notice_days: 30
+    } }
+    assert_redirected_to admin_client_path(@client)
+    plan = @client.reload.retainer_plan
+    assert plan.buffet?
+
+    post pause_admin_client_retainer_plan_path(@client), params: { paused_on: Date.current.iso8601, reason: "去旅行" }
+    assert_redirected_to admin_client_path(@client)
+    assert plan.reload.paused?
+    sign_out
+
+    sign_in_as users(:two)
+    get portal_retainer_path
+    assert_response :success
+    assert_match "放題訂閱", response.body
+    assert_match "暫停中", response.body
+    assert_match "去旅行", response.body
+
+    post pause_admin_client_retainer_plan_path(@client)
+    assert_response :forbidden
+    post resume_admin_client_retainer_plan_path(@client)
+    assert_response :forbidden
+    sign_out
+
+    sign_in_as users(:one)
+    post resume_admin_client_retainer_plan_path(@client), params: { resumed_on: Date.current.iso8601 }
+    assert_redirected_to admin_client_path(@client)
+    assert_not plan.reload.paused?
+  end
 end

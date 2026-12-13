@@ -6,6 +6,7 @@ class RetentionRow
   SIGNALS = {
     ended: [ "已完約", :neutral ],
     notice: [ "已通知終止", :danger ],
+    paused: [ "已暫停", :warning ],
     no_plan: [ "已上線但未有 retainer", :warning ],
     upsell: [ "經常超出，可建議升級", :accent ],
     low_usage: [ "用量偏低，主動約傾", :warning ],
@@ -19,9 +20,9 @@ class RetentionRow
           .map { |c| new(client: c, today: today) }.select(&:relevant?)
   end
 
-  # 而家生效緊嘅月費總和（未完約嘅都計）
+  # 而家生效緊嘅月費總和（未完約且未暫停嘅先計）
   def self.monthly_recurring_hkd(today: Date.current)
-    RetainerPlan.all.select { |p| p.active_on?(today) }.sum(&:monthly_fee_hkd)
+    RetainerPlan.includes(:retainer_pauses).select { |p| p.active_on?(today) && !p.paused? }.sum(&:monthly_fee_hkd)
   end
 
   def initialize(client:, today: Date.current)
@@ -43,6 +44,7 @@ class RetentionRow
   def signal
     return :ended if plan&.ends_on && plan.ends_on < today
     return :notice if plan&.notice_given?
+    return :paused if plan&.paused?
     return :no_plan if plan.nil?
     return :upsell if months_with_extra >= 2
     return :low_usage if low_usage?
@@ -55,7 +57,7 @@ class RetentionRow
 
   # 簽咗超過 60 日，但 60 日內冇開過修改 ticket
   def low_usage?
-    return false unless plan&.active_on?(today)
+    return false unless plan&.active_on?(today) && !plan.paused?
     return false if (today - plan.starts_on).to_i < LOW_USAGE_DAYS
 
     last = last_change_at

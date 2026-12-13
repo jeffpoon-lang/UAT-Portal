@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_001500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.index ["client_id"], name: "index_projects_on_client_id"
   end
 
+  create_table "retainer_pauses", force: :cascade do |t|
+    t.bigint "retainer_plan_id", null: false
+    t.date "paused_on", null: false
+    t.date "resumed_on"
+    t.text "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["retainer_plan_id", "paused_on"], name: "index_retainer_pauses_on_retainer_plan_id_and_paused_on"
+    t.index ["retainer_plan_id"], name: "index_retainer_pauses_on_retainer_plan_id"
+  end
+
   create_table "retainer_plans", force: :cascade do |t|
     t.bigint "client_id", null: false
     t.integer "monthly_fee_hkd", null: false
@@ -135,6 +146,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.integer "notice_given_by"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "plan_mode", default: 0, null: false
+    t.integer "max_active_tickets", default: 1, null: false
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id"
+    t.string "stripe_status"
     t.index ["client_id"], name: "index_retainer_plans_on_client_id", unique: true
   end
 
@@ -276,6 +292,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   add_foreign_key "handover_items", "users", column: "done_by_id"
   add_foreign_key "monthly_updates", "clients"
   add_foreign_key "projects", "clients"
+  add_foreign_key "retainer_pauses", "retainer_plans"
   add_foreign_key "retainer_plans", "clients"
   add_foreign_key "sessions", "users"
   add_foreign_key "sign_offs", "projects"

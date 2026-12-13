@@ -2,12 +2,17 @@
 # 每月包幾多輪修改、超出每輪幾錢、通知期幾耐，全部跟報價單。
 # 一張「修改」ticket 計一輪；「系統故障」唔計。
 class RetainerPlan < ApplicationRecord
+  MAX_PAUSES_PER_YEAR = 2
+
   belongs_to :client
   has_many :handover_items, -> { order(:position, :id) }, dependent: :destroy
+  has_many :retainer_pauses, -> { order(paused_on: :desc, id: :desc) }, dependent: :destroy
 
   enum :notice_given_by, { client: 0, provider: 1 }, prefix: :notice_by
+  enum :plan_mode, { rounds: 0, buffet: 1 }
 
   NOTICE_BY_LABELS = { "client" => "客戶", "provider" => "服務提供者" }.freeze
+  PLAN_MODE_LABELS = { "rounds" => "按輪數維護（Keep Fresh）", "buffet" => "放題訂閱（排隊制）" }.freeze
 
   # 通知終止之後自動列出嘅交接清單；兩邊各自剔自己嗰份
   DEFAULT_HANDOVER_ITEMS = [
@@ -27,10 +32,38 @@ class RetainerPlan < ApplicationRecord
   validates :monthly_fee_hkd, :included_rounds, :extra_round_hkd,
             numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :notice_days, numericality: { only_integer: true, greater_than: 0 }
+  validates :max_active_tickets, numericality: { only_integer: true, greater_than: 0 }
 
   def notice_given? = notice_given_on.present?
   def ends_on = notice_given_on && notice_given_on + notice_days
   def notice_by_label = NOTICE_BY_LABELS[notice_given_by]
+  def plan_mode_label = PLAN_MODE_LABELS.fetch(plan_mode)
+
+  def current_pause = retainer_pauses.active.first
+  def paused? = current_pause.present?
+  def pauses_in_year(year = Date.current.year) = retainer_pauses.in_year(year).count
+  def pauses_left_in_year(year = Date.current.year) = [ MAX_PAUSES_PER_YEAR - pauses_in_year(year), 0 ].max
+
+  def pause!(on: Date.current, reason: nil)
+    raise ArgumentError, "訂閱已經喺暫停狀態" if paused?
+    raise ArgumentError, "今年已達暫停上限（最多 #{MAX_PAUSES_PER_YEAR} 次）" if pauses_in_year(on.year) >= MAX_PAUSES_PER_YEAR
+
+    retainer_pauses.create!(paused_on: on, reason: reason.presence)
+  end
+
+  def resume!(on: Date.current)
+    pause = current_pause
+    raise ArgumentError, "訂閱目前未有暫停" unless pause
+
+    pause.update!(resumed_on: on)
+    pause
+  end
+
+  def active_in_progress_change_tickets
+    client.tickets.kind_change.status_in_progress
+  end
+
+  def active_in_progress_count = active_in_progress_change_tickets.count
 
   def active_on?(date)
     date >= starts_on && (ends_on.nil? || date <= ends_on)
@@ -56,8 +89,10 @@ class RetainerPlan < ApplicationRecord
   def fee_hkd(month) = billable_in?(month) ? monthly_fee_hkd : 0
   def amount_due_hkd(month) = fee_hkd(month) + extra_amount_hkd(month)
 
-  # 今日再開一張修改 ticket 會唔會變成額外一輪
+  # 今日再開一張修改 ticket 會唔會變成額外一輪（放題模式唔收額外輪費）
   def next_round_is_extra?(today = Date.current)
+    return false if buffet?
+
     active_on?(today) && rounds_used(today) >= included_rounds
   end
 

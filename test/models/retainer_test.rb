@@ -133,4 +133,41 @@ class RetainerTest < ActiveSupport::TestCase
     @plan.give_notice!(by: :client, on: 40.days.ago.to_date)
     assert_equal 0, RetentionRow.monthly_recurring_hkd
   end
+
+  test "buffet plan never marks extra rounds and tracks in-progress change tickets" do
+    @plan.update!(plan_mode: :buffet, max_active_tickets: 1, included_rounds: 0)
+    4.times { new_ticket }
+    assert_not @plan.next_round_is_extra?
+    assert Ticket.where(extra_round: true).none?
+
+    t1 = new_ticket(status: :in_progress)
+    new_ticket(kind: :fault, status: :in_progress)
+    assert_equal 1, @plan.active_in_progress_count
+    assert_equal [ t1 ], @plan.active_in_progress_change_tickets.to_a
+  end
+
+  test "pause and resume enforce yearly limit and update retention signals" do
+    @plan.update!(plan_mode: :buffet, monthly_fee_hkd: 9800)
+    assert_equal 2, @plan.pauses_left_in_year(2026)
+
+    pause = @plan.pause!(on: Date.new(2026, 3, 1), reason: "今個月放假")
+    assert @plan.paused?
+    assert_equal pause, @plan.current_pause
+    assert_equal :paused, RetentionRow.new(client: @client, today: Date.new(2026, 3, 5)).signal
+    assert_equal 0, RetentionRow.monthly_recurring_hkd(today: Date.new(2026, 3, 5))
+
+    assert_raises(ArgumentError) { @plan.pause!(on: Date.new(2026, 3, 10)) }
+    assert_raises(ActiveRecord::RecordInvalid) { @plan.resume!(on: Date.new(2026, 2, 28)) }
+
+    @plan.resume!(on: Date.new(2026, 4, 1))
+    assert_not @plan.paused?
+    assert_equal 1, @plan.pauses_left_in_year(2026)
+    assert_equal 9800, RetentionRow.monthly_recurring_hkd(today: Date.new(2026, 4, 2))
+
+    @plan.pause!(on: Date.new(2026, 6, 1))
+    @plan.resume!(on: Date.new(2026, 7, 1))
+    assert_equal 0, @plan.pauses_left_in_year(2026)
+    assert_raises(ArgumentError) { @plan.pause!(on: Date.new(2026, 9, 1)) }
+    assert_raises(ArgumentError) { @plan.resume!(on: Date.new(2026, 9, 2)) }
+  end
 end
