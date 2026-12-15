@@ -2,8 +2,9 @@ Rails.application.routes.draw do
   resource :session
   resources :passwords, param: :token
   resource :password_change, only: [ :edit, :update ]
-  resource :consult, only: [ :show, :create ] do
-    get :thanks
+
+  namespace :api do
+    resources :consult_leads, only: :create
   end
 
   namespace :admin do

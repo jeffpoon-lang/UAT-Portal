@@ -1,16 +1,18 @@
-<%= page_header "見客問卷", subtitle: "見面前填好嘅前置資料，方便傾之前一眼睇清重點" do %>
-  <%= link_to consult_path, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary" do %>
-    <%= icon("external-link") %>打開公開問卷頁
+<% public_consult_url = "https://sitesquirrels.com/consult/" %>
+
+<%= page_header "見客問卷", subtitle: "由 sitesquirrels.com/consult 收集返嚟嘅見面前置資料" do %>
+  <%= link_to public_consult_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary" do %>
+    <%= icon("external-link") %>打開網站問卷頁
   <% end %>
 <% end %>
 
 <div class="card card-body mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
   <div class="min-w-0">
     <p class="text-xs font-medium text-fg-subtle">發俾新見面嘅朋友／老闆填寫連結</p>
-    <p class="truncate font-mono text-sm text-fg"><%= consult_url %></p>
+    <p class="truncate font-mono text-sm text-fg"><%= public_consult_url %></p>
   </div>
-  <%= link_to consult_path, target: "_blank", rel: "noopener noreferrer", class: "btn btn-ghost btn-sm shrink-0" do %>
-    <%= icon("link") %>預覽表格
+  <%= link_to public_consult_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-ghost btn-sm shrink-0" do %>
+    <%= icon("link") %>前往問卷頁
   <% end %>
 </div>
 
@@ -21,7 +23,7 @@
 </nav>
 
 <% if @leads.empty? %>
-  <%= empty_state("暫時未有問卷回覆", body: "將上面條 /consult 連結 send 俾見面嘅朋友填完，回覆就會即時出現喺呢度。") %>
+  <%= empty_state("暫時未有問卷回覆", body: "將 sitesquirrels.com/consult/ 連結 send 俾見面嘅朋友填完，回覆就會即時出現喺呢度。") %>
 <% else %>
   <div class="table-wrap">
     <table class="table">
