@@ -1,0 +1,99 @@
+<%= page_header @lead.name,
+      subtitle: @lead.company_or_role,
+      crumbs: [ [ "見客問卷", admin_leads_path ], [ @lead.name, nil ] ] do %>
+  <%= lead_status_badge(@lead) %>
+  <% if @lead.converted? %>
+    <%= link_to admin_client_path(@lead.converted_client), class: "btn btn-secondary" do %>
+      <%= icon("users") %>睇正式客戶（<%= @lead.converted_client.code %>）
+    <% end %>
+  <% end %>
+<% end %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+    <section class="card card-body space-y-4">
+      <div class="flex items-center justify-between border-b border-line pb-3">
+        <h2 class="text-sm font-semibold text-fg">問卷回覆內容</h2>
+        <span class="text-xs text-fg-subtle">填表時間：<%= local_time(@lead.created_at) %></span>
+      </div>
+
+      <dl class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-fg-subtle">WhatsApp</dt>
+          <dd class="mt-0.5 text-sm font-medium text-fg"><%= @lead.whatsapp.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-fg-subtle">Email</dt>
+          <dd class="mt-0.5 text-sm font-medium text-fg"><%= @lead.email.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-fg-subtle">團隊人數</dt>
+          <dd class="mt-0.5 text-sm text-fg"><%= @lead.team_size.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-fg-subtle">每週大概耗時</dt>
+          <dd class="mt-0.5 text-sm text-fg"><%= @lead.weekly_hours_spent.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-fg-subtle">預計時間表</dt>
+          <dd class="mt-0.5 text-sm text-fg"><%= @lead.timeline.presence || "—" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-fg-subtle">期望方向／效果</dt>
+          <dd class="mt-0.5 text-sm text-fg"><%= @lead.budget_range.presence || "—" %></dd>
+        </div>
+      </dl>
+
+      <div class="border-t border-line pt-4">
+        <h3 class="text-xs font-medium text-fg-subtle">最想處理／重複嘅事</h3>
+        <div class="mt-1 whitespace-pre-line text-sm leading-relaxed text-fg"><%= @lead.top_bottleneck %></div>
+      </div>
+
+      <% if @lead.current_tools.present? %>
+        <div class="border-t border-line pt-4">
+          <h3 class="text-xs font-medium text-fg-subtle">平時用開嘅工具</h3>
+          <p class="mt-1 text-sm text-fg"><%= @lead.current_tools %></p>
+        </div>
+      <% end %>
+    </section>
+  </div>
+
+  <div class="space-y-4">
+    <section class="card card-body space-y-4">
+      <h2 class="text-sm font-semibold text-fg">跟進狀態與筆記</h2>
+      <%= form_with model: @lead, url: admin_lead_path(@lead), method: :patch, class: "space-y-4" do |f| %>
+        <%= render "shared/errors", record: @lead %>
+        <%= f.field :status, "目前階段" do %>
+          <%= f.select :status, ConsultLead::STATUS_LABELS.map { |k, v| [ v, k ] } %>
+        <% end %>
+        <%= f.field :notes, "內部筆記／補充", optional: true do %>
+          <%= f.text_area :notes, rows: 5, placeholder: "記低傾偈重點、對方痛點、下一步跟進…" %>
+        <% end %>
+        <%= f.submit "儲存更新", class: "btn btn-primary w-full" %>
+      <% end %>
+    </section>
+
+    <section class="card card-body space-y-3">
+      <h2 class="text-sm font-semibold text-fg">轉為正式客戶</h2>
+      <% if @lead.converted? %>
+        <p class="text-sm text-fg-muted">
+          已經轉做正式客戶 <span class="font-medium text-fg"><%= @lead.converted_client.name %></span>（<span class="code-chip"><%= @lead.converted_client.code %></span>）。
+        </p>
+        <%= link_to admin_client_path(@lead.converted_client), class: "btn btn-secondary w-full" do %>
+          <%= icon("arrow-right") %>前往客戶頁面
+        <% end %>
+      <% else %>
+        <p class="text-xs leading-relaxed text-fg-muted">
+          傾成合作之後，一鍵建立正式 Client 記錄，同時將呢條問卷標記為「已成交」。
+        </p>
+        <%= form_with url: convert_admin_lead_path(@lead), method: :post, class: "space-y-3" do %>
+          <div class="field">
+            <%= label_tag :client_code, "客戶 Code（可留空自動生成）", class: "label" %>
+            <%= text_field_tag :client_code, nil, placeholder: "例如：PTCLINIC（2–12 位英文大楷／數字）", class: "input font-mono uppercase" %>
+          </div>
+          <%= submit_tag "一鍵轉為正式客戶", class: "btn btn-secondary w-full", data: { turbo_submits_with: "處理中…" } %>
+        <% end %>
+      <% end %>
+    </section>
+  </div>
+</div>

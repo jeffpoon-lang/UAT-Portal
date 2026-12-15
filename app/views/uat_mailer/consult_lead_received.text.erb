@@ -1,0 +1,17 @@
+<%= @lead.name %>（<%= @lead.company_or_role %>）啱啱填咗見面前置問卷：
+
+聯絡方式：<%= @lead.contact_summary %>
+<% if @lead.team_size.present? %>團隊人數：<%= @lead.team_size %><% end %>
+最想處理／重複嘅事：
+<%= @lead.top_bottleneck %>
+<% if @lead.weekly_hours_spent.present? %>每週大概耗時：<%= @lead.weekly_hours_spent %><% end %>
+<% if @lead.current_tools.present? %>平時用開嘅工具：<%= @lead.current_tools %><% end %>
+<% if @lead.timeline.present? %>預計時間表：<%= @lead.timeline %><% end %>
+<% if @lead.budget_range.present? %>期望方向：<%= @lead.budget_range %><% end %>
+<% if @lead.notes.present? %>
+補充備註：
+<%= @lead.notes %>
+<% end %>
+
+去後台睇詳情同跟進：
+<%= admin_lead_url(@lead) %>

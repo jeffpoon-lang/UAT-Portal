@@ -36,6 +36,12 @@ class UatMailer < ApplicationMailer
     mail to: client_emails(@project), subject: "[UAT] #{@project.name}：Round #{round.number} 可以開始測試"
   end
 
+  # 新客填咗公開見面前置問卷（/consult）
+  def consult_lead_received(lead)
+    @lead = lead
+    mail to: admin_emails, subject: "[見客問卷] #{@lead.name}（#{@lead.company_or_role}）填咗表"
+  end
+
   private
     def admin_emails = User.role_admin.pluck(:email_address)
     def client_emails(project) = project.client.users.role_client.pluck(:email_address)

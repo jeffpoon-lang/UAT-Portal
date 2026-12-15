@@ -13,6 +13,13 @@ module UiHelper
   ROUND_TONES = { "open" => :accent, "changes_requested" => :warning, "signed_off" => :success }.freeze
   CR_TONES = { "pending" => :warning, "approved" => :success, "rejected" => :neutral }.freeze
   AI_CATEGORY_TONES = { "bug" => :danger, "change_request" => :violet, "unclear" => :neutral }.freeze
+  LEAD_STATUS_TONES = {
+    "new_lead" => :accent,
+    "zoom1_booked" => :violet,
+    "zoom2_demo" => :warning,
+    "won" => :success,
+    "declined" => :neutral
+  }.freeze
 
   # Times are shown in UK time, where the developer works
   DISPLAY_TIME_ZONE = "Europe/London"
@@ -28,6 +35,7 @@ module UiHelper
   def it_check_badge(test_case) = badge(test_case.it_status_label, IT_CHECK_TONES.fetch(test_case.it_status))
   def round_status_badge(round, audience = :admin) = badge(round.status_label(audience), ROUND_TONES.fetch(round.status))
   def ticket_status_badge(ticket) = badge(ticket.status_label, TICKET_STATUS_TONES.fetch(ticket.status))
+  def lead_status_badge(lead) = badge(lead.status_label, LEAD_STATUS_TONES.fetch(lead.status))
 
   def ticket_badges(ticket)
     safe_join([
