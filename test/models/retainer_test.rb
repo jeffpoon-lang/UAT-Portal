@@ -205,11 +205,11 @@ class RetainerTest < ActiveSupport::TestCase
   end
 
   test "retainer pause validations and retention signal priority" do
-    invalid_pause = @plan.retainer_pauses.build(paused_on: nil)
+    invalid_pause = RetainerPause.new(retainer_plan: @plan, paused_on: nil)
     assert_not invalid_pause.valid?
     assert invalid_pause.errors[:paused_on].any?
 
-    backwards_pause = @plan.retainer_pauses.build(paused_on: Date.new(2026, 5, 10), resumed_on: Date.new(2026, 5, 9))
+    backwards_pause = RetainerPause.new(retainer_plan: @plan, paused_on: Date.new(2026, 5, 10), resumed_on: Date.new(2026, 5, 9))
     assert_not backwards_pause.valid?
     assert_includes backwards_pause.errors[:resumed_on], "唔可以早過暫停日期"
 
