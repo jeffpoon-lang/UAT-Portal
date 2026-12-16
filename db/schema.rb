@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_001500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_001000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,6 +69,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_001500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_clients_on_code", unique: true
+  end
+
+  create_table "consult_leads", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "company_or_role", null: false
+    t.string "email"
+    t.string "whatsapp"
+    t.string "instagram"
+    t.string "team_size"
+    t.text "top_bottleneck", null: false
+    t.string "weekly_hours_spent"
+    t.text "current_tools"
+    t.text "ai_tools"
+    t.string "ai_paid_status"
+    t.string "timeline"
+    t.string "budget_range"
+    t.text "notes"
+    t.integer "status", default: 0, null: false
+    t.bigint "converted_client_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["converted_client_id"], name: "index_consult_leads_on_converted_client_id"
+    t.index ["created_at"], name: "index_consult_leads_on_created_at"
+    t.index ["status"], name: "index_consult_leads_on_status"
   end
 
   create_table "external_sign_offs", force: :cascade do |t|
@@ -287,6 +311,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_001500) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "change_requests", "projects"
+  add_foreign_key "consult_leads", "clients", column: "converted_client_id"
   add_foreign_key "external_sign_offs", "projects"
   add_foreign_key "handover_items", "retainer_plans"
   add_foreign_key "handover_items", "users", column: "done_by_id"

@@ -10,6 +10,8 @@ class LayoutTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     {
       admin_root_path => "Dashboard",
+      admin_leads_path => "見客問卷",
+      admin_lead_path(consult_leads(:physio_clinic)) => "見客問卷",
       admin_clients_path => "客戶",
       admin_client_path(@client) => "客戶",
       new_admin_client_path => "客戶",

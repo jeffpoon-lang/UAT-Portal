@@ -1,5 +1,6 @@
 <%# locals: (drawer: false) -%>
 <% @unresolved_ticket_count ||= Ticket.unresolved.count %>
+<% @new_lead_count ||= ConsultLead.status_new_lead.count %>
 <div class="flex h-full flex-col">
   <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-line px-4">
     <%= link_to admin_root_path, class: "flex items-center gap-2.5" do %><%= render "layouts/brand" %><% end %>
@@ -12,7 +13,12 @@
       <p class="nav-section"><%= section %></p>
       <ul class="space-y-0.5">
         <% items.each do |item| %>
-          <li><%= nav_link(item, count: (@unresolved_ticket_count if item.match.include?("admin/tickets"))) %></li>
+          <% nav_count = if item.match.include?("admin/tickets")
+                           @unresolved_ticket_count
+                         elsif item.match.include?("admin/leads")
+                           @new_lead_count
+                         end %>
+          <li><%= nav_link(item, count: nav_count) %></li>
         <% end %>
       </ul>
     <% end %>
