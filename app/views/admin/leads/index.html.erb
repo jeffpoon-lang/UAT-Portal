@@ -1,0 +1,60 @@
+<% public_consult_url = "https://sitesquirrels.com/consult/" %>
+
+<%= page_header "見客問卷", subtitle: "由 sitesquirrels.com/consult 收集返嚟嘅見面前置資料" do %>
+  <%= link_to public_consult_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary" do %>
+    <%= icon("external-link") %>打開網站問卷頁
+  <% end %>
+<% end %>
+
+<div class="card card-body mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <div class="min-w-0">
+    <p class="text-xs font-medium text-fg-subtle">發俾新見面嘅朋友／老闆填寫連結</p>
+    <p class="truncate font-mono text-sm text-fg"><%= public_consult_url %></p>
+  </div>
+  <%= link_to public_consult_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-ghost btn-sm shrink-0" do %>
+    <%= icon("link") %>前往問卷頁
+  <% end %>
+</div>
+
+<nav class="segmented mb-4" aria-label="篩選">
+  <% Admin::LeadsController::FILTERS.each do |key, label| %>
+    <%= link_to label, admin_leads_path(filter: key), "aria-current": (@filter == key ? "page" : nil) %>
+  <% end %>
+</nav>
+
+<% if @leads.empty? %>
+  <%= empty_state("暫時未有問卷回覆", body: "將 sitesquirrels.com/consult/ 連結 send 俾見面嘅朋友填完，回覆就會即時出現喺呢度。") %>
+<% else %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>對象</th>
+          <th>狀態</th>
+          <th>最想處理</th>
+          <th>聯絡</th>
+          <th class="text-right">填表時間</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @leads.each do |lead| %>
+          <tr>
+            <td class="font-medium">
+              <%= link_to lead.name, admin_lead_path(lead), class: "text-fg hover:text-accent" %>
+              <p class="text-xs font-normal text-fg-subtle"><%= lead.company_or_role %></p>
+            </td>
+            <td>
+              <%= lead_status_badge(lead) %>
+              <% if lead.converted? %>
+                <span class="ml-1"><%= badge(lead.converted_client.code, :neutral) %></span>
+              <% end %>
+            </td>
+            <td class="max-w-xs truncate text-fg-muted"><%= lead.top_bottleneck.lines.first&.strip %></td>
+            <td class="text-fg-muted"><%= lead.contact_summary %></td>
+            <td class="text-right text-fg-subtle"><%= time_ago_zh(lead.created_at) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

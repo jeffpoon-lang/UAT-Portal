@@ -6,7 +6,8 @@ module NavigationHelper
   def admin_nav_sections
     [
       [ "概覽", [
-        NavItem.new("Dashboard", admin_root_path, "layout-dashboard", %w[admin/dashboard])
+        NavItem.new("Dashboard", admin_root_path, "layout-dashboard", %w[admin/dashboard]),
+        NavItem.new("見客問卷", admin_leads_path, "inbox", %w[admin/leads])
       ] ],
       [ "交付", [
         NavItem.new("Projects", admin_projects_path, "folder-kanban",

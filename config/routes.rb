@@ -3,8 +3,15 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resource :password_change, only: [ :edit, :update ]
 
+  namespace :api do
+    resources :consult_leads, only: :create
+  end
+
   namespace :admin do
     root "dashboard#show"
+    resources :leads, only: [ :index, :show, :update ] do
+      post :convert, on: :member
+    end
     resources :clients, except: :destroy do
       resource :retainer_plan, only: [ :new, :create, :edit, :update ] do
         post :give_notice
