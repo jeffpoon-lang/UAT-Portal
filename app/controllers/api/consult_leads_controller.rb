@@ -33,9 +33,9 @@ class Api::ConsultLeadsController < ApplicationController
 
     def lead_params
       params.expect(consult_lead: [
-        :name, :company_or_role, :email, :whatsapp, :team_size,
+        :name, :company_or_role, :email, :whatsapp, :instagram, :team_size,
         :top_bottleneck, :weekly_hours_spent, :current_tools,
-        :timeline, :budget_range, :notes
+        :ai_tools, :ai_paid_status, :timeline, :budget_range, :notes
       ])
     end
 end

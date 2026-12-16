@@ -76,10 +76,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_001000) do
     t.string "company_or_role", null: false
     t.string "email"
     t.string "whatsapp"
+    t.string "instagram"
     t.string "team_size"
     t.text "top_bottleneck", null: false
     t.string "weekly_hours_spent"
     t.text "current_tools"
+    t.text "ai_tools"
+    t.string "ai_paid_status"
     t.string "timeline"
     t.string "budget_range"
     t.text "notes"

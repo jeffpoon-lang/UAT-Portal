@@ -26,11 +26,11 @@ class ConsultLead < ApplicationRecord
   ].freeze
 
   BOTTLENECK_OPTIONS = [
-    "覆客／解答重複問題（WhatsApp、IG DM、Email）",
-    "預約排期、提醒或跟進客人",
-    "整理報價單、發票、單據或報表",
-    "出片、剪片、上字幕或整理內容",
-    "唔同工具之間人手抄資料"
+    "想開線上課程，但卡喺上架、銷售頁、收款或者自動跟進",
+    "想整一個自家 AI 助教／知識庫，幫學生或客人答重複問題（香港免 VPN）",
+    "想有個似樣嘅官方網站、服務介紹頁或者活動報名流程",
+    "拍片、剪片、上字幕或者整理自媒體內容太嘥時間",
+    "報價單、整理資料、或者唔同工具之間成日要人手抄嚟抄去"
   ].freeze
 
   WEEKLY_HOURS_OPTIONS = [
@@ -41,12 +41,28 @@ class ConsultLead < ApplicationRecord
   ].freeze
 
   TOOL_OPTIONS = [
-    "WhatsApp / WhatsApp Business",
+    "WhatsApp（個人版）",
+    "WhatsApp Business",
+    "Instagram",
+    "Facebook",
     "Google Workspace（Gmail / Sheets / Drive）",
     "Excel / Outlook",
-    "Instagram / Facebook",
     "Notion / Airtable",
     "網站或開課平台（Systeme.io / Shopify 等）"
+  ].freeze
+
+  AI_TOOL_OPTIONS = [
+    "ChatGPT",
+    "Gemini",
+    "Claude",
+    "Poe / Perplexity / 其他",
+    "暫時未點用過"
+  ].freeze
+
+  AI_PAID_OPTIONS = [
+    "只係用免費版",
+    "有付費訂閱",
+    "暫時未用開"
   ].freeze
 
   TIMELINE_OPTIONS = [
@@ -64,6 +80,10 @@ class ConsultLead < ApplicationRecord
 
   normalizes :email, with: ->(e) { e.strip.downcase }
   normalizes :name, :company_or_role, :whatsapp, with: ->(s) { s.strip }
+  normalizes :instagram, with: ->(h) {
+    cleaned = h.strip.sub(%r{\Ahttps?://(www\.)?instagram\.com/}i, "").split(/[\/?]/).first.to_s.delete_prefix("@").strip
+    cleaned.present? ? "@#{cleaned}" : ""
+  }
 
   scope :recent, -> { order(created_at: :desc) }
   scope :open_inbox, -> { where(status: [ :new_lead, :zoom1_booked, :zoom2_demo ]) }
@@ -77,7 +97,12 @@ class ConsultLead < ApplicationRecord
   def status_label = STATUS_LABELS.fetch(status)
 
   def contact_summary
-    [ whatsapp.presence, email.presence ].compact.join(" · ")
+    [ whatsapp.presence, instagram.presence, email.presence ].compact.join(" · ")
+  end
+
+  def instagram_handle
+    handle = instagram.to_s.delete_prefix("@")
+    handle if handle.match?(/\A[A-Za-z0-9._]{1,30}\z/)
   end
 
   def converted? = converted_client_id.present?

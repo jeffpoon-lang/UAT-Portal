@@ -5,10 +5,13 @@ class CreateConsultLeads < ActiveRecord::Migration[8.1]
       t.string :company_or_role, null: false
       t.string :email
       t.string :whatsapp
+      t.string :instagram
       t.string :team_size
       t.text :top_bottleneck, null: false
       t.string :weekly_hours_spent
       t.text :current_tools
+      t.text :ai_tools
+      t.string :ai_paid_status
       t.string :timeline
       t.string :budget_range
       t.text :notes

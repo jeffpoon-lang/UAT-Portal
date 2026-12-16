@@ -38,11 +38,14 @@ class ConsultIntakeTest < ActionDispatch::IntegrationTest
                    name: "阿傑",
                    company_or_role: "烘焙工作室",
                    whatsapp: "+852 9876 5432",
+                   instagram: "kit.bakes",
                    email: "kit@bake.example",
                    team_size: "得我一個人",
-                   top_bottleneck: "預約排期、提醒或跟進客人\n仲要手動覆收據",
+                   top_bottleneck: "想開線上課程，但卡喺上架、銷售頁、收款或者自動跟進",
                    weekly_hours_spent: "5–10 小時",
-                   current_tools: "WhatsApp、PayMe",
+                   current_tools: "WhatsApp（個人版）、Instagram",
+                   ai_tools: "ChatGPT、Gemini",
+                   ai_paid_status: "只係用免費版",
                    timeline: "未來 1–2 個月",
                    budget_range: "想先解決 1 個最嘥時間嘅流程",
                    notes: "想睇下點樣簡化課堂報名"
@@ -59,6 +62,9 @@ class ConsultIntakeTest < ActionDispatch::IntegrationTest
 
       lead = ConsultLead.find(body["id"])
       assert_equal "阿傑", lead.name
+      assert_equal "@kit.bakes", lead.instagram
+      assert_equal "ChatGPT、Gemini", lead.ai_tools
+      assert_equal "只係用免費版", lead.ai_paid_status
       assert_equal "kit@bake.example", lead.email
       assert lead.status_new_lead?
     end

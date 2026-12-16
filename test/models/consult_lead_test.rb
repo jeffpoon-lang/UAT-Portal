@@ -10,18 +10,21 @@ class ConsultLeadTest < ActiveSupport::TestCase
     assert lead.errors.include?(:whatsapp)
   end
 
-  test "valid with whatsapp only and normalizes email when provided" do
+  test "valid with whatsapp only and normalizes email and instagram when provided" do
     lead = ConsultLead.new(
       name: "  May  ",
       company_or_role: "  線上課程導師 ",
       whatsapp: " +852 6123 4567 ",
+      instagram: " https://instagram.com/may.creates/?hl=en ",
       email: "  MAY@Example.COM ",
-      top_bottleneck: "覆客覆到半夜"
+      top_bottleneck: "想開線上課程，但卡喺上架、銷售頁、收款或者自動跟進"
     )
     assert lead.valid?
     assert_equal "May", lead.name
     assert_equal "線上課程導師", lead.company_or_role
     assert_equal "+852 6123 4567", lead.whatsapp
+    assert_equal "@may.creates", lead.instagram
+    assert_equal "may.creates", lead.instagram_handle
     assert_equal "may@example.com", lead.email
   end
 

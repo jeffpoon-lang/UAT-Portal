@@ -23,6 +23,16 @@
           <dd class="mt-0.5 text-sm font-medium text-fg"><%= @lead.whatsapp.presence || "—" %></dd>
         </div>
         <div>
+          <dt class="text-xs text-fg-subtle">Instagram</dt>
+          <dd class="mt-0.5 text-sm font-medium text-fg">
+            <% if (ig_handle = @lead.instagram_handle) %>
+              <%= link_to @lead.instagram, "https://www.instagram.com/#{ig_handle}/", target: "_blank", rel: "noopener noreferrer", class: "link" %>
+            <% else %>
+              <%= @lead.instagram.presence || "—" %>
+            <% end %>
+          </dd>
+        </div>
+        <div>
           <dt class="text-xs text-fg-subtle">Email</dt>
           <dd class="mt-0.5 text-sm font-medium text-fg"><%= @lead.email.presence || "—" %></dd>
         </div>
@@ -53,6 +63,15 @@
         <div class="border-t border-line pt-4">
           <h3 class="text-xs font-medium text-fg-subtle">平時用開嘅工具</h3>
           <p class="mt-1 text-sm text-fg"><%= @lead.current_tools %></p>
+        </div>
+      <% end %>
+
+      <% if @lead.ai_tools.present? || @lead.ai_paid_status.present? %>
+        <div class="border-t border-line pt-4">
+          <h3 class="text-xs font-medium text-fg-subtle">現時使用 AI 情況</h3>
+          <p class="mt-1 text-sm text-fg">
+            <%= [ @lead.ai_tools.presence, (@lead.ai_paid_status.present? ? "（#{@lead.ai_paid_status}）" : nil) ].compact.join(" ") %>
+          </p>
         </div>
       <% end %>
     </section>
