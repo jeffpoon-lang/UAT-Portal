@@ -4,7 +4,7 @@
 <dl class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
   <div class="stat"><dt class="stat-label">月費</dt><dd class="stat-value text-lg sm:text-xl"><%= hkd(@plan.monthly_fee_hkd) %></dd></div>
   <% if @plan.buffet? %>
-    <div class="stat"><dt class="stat-label">方案模式</dt><dd class="stat-value text-lg sm:text-xl">放題訂閱</dd></div>
+    <div class="stat"><dt class="stat-label">方案模式</dt><dd class="stat-value text-lg sm:text-xl">專屬月費方案</dd></div>
     <div class="stat"><dt class="stat-label">同時進行上限</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.max_active_tickets %> 個任務</dd></div>
   <% else %>
     <div class="stat"><dt class="stat-label">每月包</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.included_rounds %> 輪修改</dd></div>

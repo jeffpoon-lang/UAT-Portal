@@ -140,7 +140,7 @@ class RetainerTest < ActiveSupport::TestCase
 
     @plan.update!(plan_mode: :buffet, max_active_tickets: 1, included_rounds: 0,
                   stripe_customer_id: "cus_123", stripe_subscription_id: "sub_123", stripe_status: "active")
-    assert_equal "放題訂閱（排隊制）", @plan.plan_mode_label
+    assert_equal "專屬月費方案（排隊制）", @plan.plan_mode_label
     assert_equal "cus_123", @plan.stripe_customer_id
     assert_equal "sub_123", @plan.stripe_subscription_id
     assert_equal "active", @plan.stripe_status

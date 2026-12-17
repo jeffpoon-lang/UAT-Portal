@@ -1,3 +1,22 @@
 <% content_for :title, @ticket.doc_number %>
 <%= page_header @ticket.title, subtitle: tag.span(@ticket.doc_number, class: "code-chip"), crumbs: [ [ @project.name, portal_project_path(@project) ] ] %>
+
+<% if @ticket.status_waiting_client? %>
+  <%= callout(:warning, css: "mb-6") do %>
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <span>呢項交付已經完成，等你檢視並確認收貨。</span>
+      <div class="flex flex-wrap gap-2">
+        <% if @ticket.loom_url.present? %>
+          <%= link_to @ticket.loom_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary btn-sm" do %>
+            <%= icon("external-link") %>睇 Loom 示範片
+          <% end %>
+        <% end %>
+        <%= button_to accept_portal_ticket_path(@ticket), method: :post, class: "btn btn-success btn-sm" do %>
+          <%= icon("check") %>確認收貨
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
 <%= render "shared/ticket_detail", ticket: @ticket %>
