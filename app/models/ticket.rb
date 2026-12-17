@@ -21,7 +21,7 @@ class Ticket < ApplicationRecord
   normalizes :loom_url, with: ->(url) { url.strip.presence }
 
   scope :unresolved, -> { where.not(status: :resolved) }
-  scope :ordered_queue, -> { order(Arel.sql("COALESCE(queue_position, 2147483647) ASC, created_at ASC, id ASC")) }
+  scope :ordered_queue, -> { reorder(Arel.sql("COALESCE(tickets.queue_position, 2147483647) ASC, tickets.created_at ASC, tickets.id ASC")) }
 
   before_validation :assign_doc_number, on: :create
   before_validation :assign_extra_round, on: :create
