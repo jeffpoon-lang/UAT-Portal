@@ -22,7 +22,9 @@ class RetainerQueueBoardTest < ActionDispatch::IntegrationTest
     t_active = @project.tickets.create!(opened_by: @user, title: "開發中任務", body: "c", status: :in_progress, estimated_days: 3)
     t_review = @project.tickets.create!(
       opened_by: @user, title: "等驗收任務", body: "d",
-      status: :waiting_client, loom_url: "https://www.loom.com/share/demo123"
+      status: :waiting_client,
+      loom_url: "https://www.loom.com/share/demo123",
+      acceptance_criteria: "填表即入 Google Sheet\n自動寄確認電郵"
     )
     t_done = @project.tickets.create!(opened_by: @user, title: "已完成任務", body: "e", status: :resolved)
 
@@ -35,6 +37,8 @@ class RetainerQueueBoardTest < ActionDispatch::IntegrationTest
     assert_match "待驗收", response.body
     assert_match "已完成", response.body
     assert_match "約 3 個工作天", response.body
+    assert_match "填表即入 Google Sheet", response.body
+    assert_match "自動寄確認電郵", response.body
     assert_select "a[href='https://www.loom.com/share/demo123']"
     assert_match t_done.title, response.body
 
@@ -93,11 +97,17 @@ class RetainerQueueBoardTest < ActionDispatch::IntegrationTest
 
     sign_in_as users(:one)
     patch admin_ticket_path(t1), params: {
-      ticket: { status: "in_progress", loom_url: "https://www.loom.com/share/test999", estimated_days: 4 }
+      ticket: {
+        status: "in_progress",
+        loom_url: "https://www.loom.com/share/test999",
+        estimated_days: 4,
+        acceptance_criteria: "成功收表\n寄出通知"
+      }
     }
     assert_redirected_to admin_ticket_path(t1)
     assert_equal "https://www.loom.com/share/test999", t1.reload.loom_url
     assert_equal 4, t1.estimated_days
+    assert_equal [ "成功收表", "寄出通知" ], t1.acceptance_criteria_lines
 
     patch admin_ticket_path(t2), params: { ticket: { status: "in_progress" } }
     assert_redirected_to admin_ticket_path(t2)

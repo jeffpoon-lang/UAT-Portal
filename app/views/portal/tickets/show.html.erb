@@ -4,7 +4,10 @@
 <% if @ticket.status_waiting_client? %>
   <%= callout(:warning, css: "mb-6") do %>
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <span>呢項交付已經完成，等你檢視並確認收貨。</span>
+      <div>
+        <p class="font-medium">呢項交付已經完成，請對照完成定義檢視並確認收貨。</p>
+        <p class="mt-0.5 text-xs opacity-80">如有延伸新想法可開新卡排隊處理；3 個工作天內無異議將默認驗收通過。</p>
+      </div>
       <div class="flex flex-wrap gap-2">
         <% if @ticket.loom_url.present? %>
           <%= link_to @ticket.loom_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary btn-sm" do %>
