@@ -3,10 +3,21 @@
 
 <dl class="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
   <div class="stat"><dt class="stat-label">月費</dt><dd class="stat-value text-lg sm:text-xl"><%= hkd(@plan.monthly_fee_hkd) %></dd></div>
-  <div class="stat"><dt class="stat-label">每月包</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.included_rounds %> 輪修改</dd></div>
-  <div class="stat"><dt class="stat-label">超出每輪</dt><dd class="stat-value text-lg sm:text-xl"><%= hkd(@plan.extra_round_hkd) %></dd></div>
+  <% if @plan.buffet? %>
+    <div class="stat"><dt class="stat-label">方案模式</dt><dd class="stat-value text-lg sm:text-xl">放題訂閱</dd></div>
+    <div class="stat"><dt class="stat-label">同時進行上限</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.max_active_tickets %> 個任務</dd></div>
+  <% else %>
+    <div class="stat"><dt class="stat-label">每月包</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.included_rounds %> 輪修改</dd></div>
+    <div class="stat"><dt class="stat-label">超出每輪</dt><dd class="stat-value text-lg sm:text-xl"><%= hkd(@plan.extra_round_hkd) %></dd></div>
+  <% end %>
   <div class="stat"><dt class="stat-label">通知期</dt><dd class="stat-value text-lg sm:text-xl"><%= @plan.notice_days %> 日</dd></div>
 </dl>
+
+<% if @plan.paused? %>
+  <%= callout(:warning, css: "mb-6") do %>
+    訂閱目前暫停中（自 <strong><%= @plan.current_pause.paused_on %></strong> 起）<% if @plan.current_pause.reason.present? %>：<%= @plan.current_pause.reason %><% end %>。你嘅排隊需求會保留，恢復訂閱後即會繼續處理。
+  <% end %>
+<% end %>
 
 <% if @plan.active_on?(@today) %>
   <div class="mb-8"><%= render "shared/retainer_usage", plan: @plan, today: @today %></div>

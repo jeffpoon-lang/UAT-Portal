@@ -41,6 +41,26 @@ class Admin::RetainerPlansController < Admin::BaseController
     redirect_to admin_client_path(@client), notice: "已撤回通知終止"
   end
 
+  def pause
+    on = Date.iso8601(params[:paused_on].presence || Date.current.iso8601)
+    @plan.pause!(on: on, reason: params[:reason])
+    redirect_to admin_client_path(@client), notice: "已暫停訂閱（自 #{on} 起）"
+  rescue Date::Error
+    redirect_to admin_client_path(@client), alert: "日期格式唔啱"
+  rescue ArgumentError, ActiveRecord::RecordInvalid => e
+    redirect_to admin_client_path(@client), alert: e.message
+  end
+
+  def resume
+    on = Date.iso8601(params[:resumed_on].presence || Date.current.iso8601)
+    @plan.resume!(on: on)
+    redirect_to admin_client_path(@client), notice: "已恢復訂閱（自 #{on} 起）"
+  rescue Date::Error
+    redirect_to admin_client_path(@client), alert: "日期格式唔啱"
+  rescue ArgumentError, ActiveRecord::RecordInvalid => e
+    redirect_to admin_client_path(@client), alert: e.message
+  end
+
   private
     def set_client = @client = Client.find(params[:client_id])
 
@@ -50,6 +70,6 @@ class Admin::RetainerPlansController < Admin::BaseController
     end
 
     def plan_params
-      params.expect(retainer_plan: [ :monthly_fee_hkd, :included_rounds, :extra_round_hkd, :starts_on, :notice_days, :quote_ref ])
+      params.expect(retainer_plan: [ :plan_mode, :max_active_tickets, :monthly_fee_hkd, :included_rounds, :extra_round_hkd, :starts_on, :notice_days, :quote_ref ])
     end
 end

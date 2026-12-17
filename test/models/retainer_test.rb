@@ -133,4 +133,89 @@ class RetainerTest < ActiveSupport::TestCase
     @plan.give_notice!(by: :client, on: 40.days.ago.to_date)
     assert_equal 0, RetentionRow.monthly_recurring_hkd
   end
+
+  test "buffet plan never marks extra rounds and tracks in-progress change tickets" do
+    assert @plan.rounds?
+    assert_equal "按輪數維護（Keep Fresh）", @plan.plan_mode_label
+
+    @plan.update!(plan_mode: :buffet, max_active_tickets: 1, included_rounds: 0,
+                  stripe_customer_id: "cus_123", stripe_subscription_id: "sub_123", stripe_status: "active")
+    assert_equal "放題訂閱（排隊制）", @plan.plan_mode_label
+    assert_equal "cus_123", @plan.stripe_customer_id
+    assert_equal "sub_123", @plan.stripe_subscription_id
+    assert_equal "active", @plan.stripe_status
+
+    4.times { new_ticket }
+    assert_not @plan.next_round_is_extra?
+    assert Ticket.where(extra_round: true).none?
+
+    t1 = new_ticket(status: :in_progress)
+    new_ticket(status: :open)
+    new_ticket(status: :waiting_client)
+    new_ticket(status: :resolved)
+    new_ticket(kind: :fault, status: :in_progress)
+    assert_equal 1, @plan.active_in_progress_count
+    assert_equal [ t1 ], @plan.active_in_progress_change_tickets.to_a
+  end
+
+  test "max_active_tickets must be a positive integer" do
+    @plan.max_active_tickets = 0
+    assert_not @plan.valid?
+    assert @plan.errors[:max_active_tickets].any?
+
+    @plan.max_active_tickets = -2
+    assert_not @plan.valid?
+
+    @plan.max_active_tickets = 2
+    assert @plan.valid?
+  end
+
+  test "pause and resume enforce yearly limit and update retention signals" do
+    @plan.update!(plan_mode: :buffet, monthly_fee_hkd: 9800, starts_on: Date.new(2026, 1, 1))
+    assert_equal 2, @plan.pauses_left_in_year(2026)
+
+    pause = @plan.pause!(on: Date.new(2026, 3, 1), reason: "今個月放假")
+    assert @plan.paused?
+    assert pause.active?
+    assert_equal pause, @plan.current_pause
+    assert_equal :paused, RetentionRow.new(client: @client, today: Date.new(2026, 3, 5)).signal
+    assert_equal :warning, RetentionRow.new(client: @client, today: Date.new(2026, 3, 5)).signal_tone
+    assert_not RetentionRow.new(client: @client, today: Date.new(2026, 3, 5)).low_usage?
+    assert_equal 0, RetentionRow.monthly_recurring_hkd(today: Date.new(2026, 3, 5))
+
+    assert_raises(ArgumentError) { @plan.pause!(on: Date.new(2026, 3, 10)) }
+    assert_raises(ActiveRecord::RecordInvalid) { @plan.resume!(on: Date.new(2026, 2, 28)) }
+
+    @plan.resume!(on: Date.new(2026, 4, 1))
+    assert_not @plan.paused?
+    assert_not pause.reload.active?
+    assert_equal 1, @plan.pauses_left_in_year(2026)
+    assert_equal 9800, RetentionRow.monthly_recurring_hkd(today: Date.new(2026, 4, 2))
+
+    second = @plan.pause!(on: Date.new(2026, 6, 1), reason: "   ")
+    assert_nil second.reason
+    @plan.resume!(on: Date.new(2026, 6, 1))
+    assert_equal 0, @plan.pauses_left_in_year(2026)
+    assert_raises(ArgumentError) { @plan.pause!(on: Date.new(2026, 9, 1)) }
+    assert_raises(ArgumentError) { @plan.resume!(on: Date.new(2026, 9, 2)) }
+
+    next_year_pause = @plan.pause!(on: Date.new(2027, 1, 15), reason: "新一年額度")
+    assert next_year_pause.active?
+    assert_equal 1, @plan.pauses_left_in_year(2027)
+  end
+
+  test "retainer pause validations and retention signal priority" do
+    invalid_pause = RetainerPause.new(retainer_plan: @plan, paused_on: nil)
+    assert_not invalid_pause.valid?
+    assert invalid_pause.errors[:paused_on].any?
+
+    backwards_pause = RetainerPause.new(retainer_plan: @plan, paused_on: Date.new(2026, 5, 10), resumed_on: Date.new(2026, 5, 9))
+    assert_not backwards_pause.valid?
+    assert_includes backwards_pause.errors[:resumed_on], "唔可以早過暫停日期"
+
+    @plan.pause!(on: Date.new(2026, 5, 1))
+    @plan.give_notice!(by: :client, on: Date.new(2026, 5, 2))
+    assert_equal :notice, RetentionRow.new(client: @client, today: Date.new(2026, 5, 10)).signal
+    assert_equal :ended, RetentionRow.new(client: @client, today: Date.new(2026, 6, 10)).signal
+  end
 end

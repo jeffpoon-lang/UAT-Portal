@@ -16,6 +16,8 @@ Rails.application.routes.draw do
       resource :retainer_plan, only: [ :new, :create, :edit, :update ] do
         post :give_notice
         post :withdraw_notice
+        post :pause
+        post :resume
       end
       resources :users, only: [ :new, :create ]
     end
