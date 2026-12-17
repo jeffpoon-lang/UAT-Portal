@@ -12,7 +12,7 @@ class RetainerPlan < ApplicationRecord
   enum :plan_mode, { rounds: 0, buffet: 1 }
 
   NOTICE_BY_LABELS = { "client" => "客戶", "provider" => "服務提供者" }.freeze
-  PLAN_MODE_LABELS = { "rounds" => "按輪數維護（Keep Fresh）", "buffet" => "放題訂閱（排隊制）" }.freeze
+  PLAN_MODE_LABELS = { "rounds" => "按輪數維護（Keep Fresh）", "buffet" => "專屬月費方案（排隊制）" }.freeze
 
   # 通知終止之後自動列出嘅交接清單；兩邊各自剔自己嗰份
   DEFAULT_HANDOVER_ITEMS = [

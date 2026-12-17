@@ -73,6 +73,12 @@ Rails.application.routes.draw do
       resource :system, only: :show, controller: "systems"
     end
     resources :sign_offs, only: :show
+    resources :tickets, only: :index do
+      member do
+        patch :reorder
+        post :accept
+      end
+    end
     resource :retainer, only: :show
     resource :report, only: :show
     resources :handover_items, only: :update

@@ -25,10 +25,16 @@ module NavigationHelper
   end
 
   def portal_nav_items(user = Current.user)
-    items = [ NavItem.new("我嘅 project", portal_projects_path, "folder-kanban",
-                          %w[portal/projects portal/uat_rounds portal/test_results portal/tickets portal/sign_offs
-                             portal/external_sign_offs portal/systems]) ]
     client = user.client
+    buffet = client&.retainer_plan&.buffet?
+    project_matches = %w[portal/projects portal/uat_rounds portal/test_results portal/sign_offs
+                         portal/external_sign_offs portal/systems]
+    project_matches << "portal/tickets" unless buffet
+
+    items = [ NavItem.new("我嘅 project", portal_projects_path, "folder-kanban", project_matches) ]
+    if buffet
+      items << NavItem.new("排隊看板", portal_tickets_path, "layout-dashboard", %w[portal/tickets])
+    end
     if client&.has_monthly_reports?
       items << NavItem.new("月報", portal_report_path, "chart-column", %w[portal/reports])
     end

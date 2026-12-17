@@ -3,7 +3,7 @@
   <% if plan.buffet? %>
     <% active = plan.active_in_progress_count %>
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <span class="text-sm font-medium text-fg">放題排隊狀態</span>
+      <span class="text-sm font-medium text-fg">專屬月費排隊狀態</span>
       <span class="text-sm text-fg-muted tabular">進行中 <strong class="text-lg font-semibold text-fg"><%= active %></strong> ／ <%= plan.max_active_tickets %> 個任務</span>
     </div>
     <p class="mt-2.5 text-xs text-fg-subtle">

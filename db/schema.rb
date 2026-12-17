@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_001000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_001000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -277,8 +277,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_001000) do
     t.integer "kind", default: 0, null: false
     t.boolean "extra_round", default: false, null: false
     t.datetime "extra_round_confirmed_at"
+    t.integer "queue_position"
+    t.string "loom_url"
+    t.integer "estimated_days", default: 2, null: false
     t.index ["doc_number"], name: "index_tickets_on_doc_number", unique: true
     t.index ["opened_by_id"], name: "index_tickets_on_opened_by_id"
+    t.index ["project_id", "queue_position"], name: "index_tickets_on_project_id_and_queue_position"
     t.index ["project_id"], name: "index_tickets_on_project_id"
     t.index ["status"], name: "index_tickets_on_status"
   end

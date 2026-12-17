@@ -27,6 +27,8 @@
         <%= f.field :status, "狀態" do %><%= f.select :status, Ticket::STATUS_LABELS.map { |k, v| [ v, k ] } %><% end %>
         <%= f.field :kind, "類別", hint: "改做「系統故障」唔計 retainer 輪數，亦唔收額外費用" do %><%= f.select :kind, Ticket::KIND_LABELS.map { |k, v| [ v, k ] } %><% end %>
         <%= f.field :priority, "優先度" do %><%= f.select :priority, Ticket::PRIORITY_LABELS.map { |k, v| [ v, k ] } %><% end %>
+        <%= f.field :estimated_days, "預計交付日數（工作天）" do %><%= f.number_field :estimated_days, min: 1, max: 30 %><% end %>
+        <%= f.field :loom_url, "Loom 交貨示範片連結", optional: true, hint: "請填 https:// 開頭網址，客戶喺看板可直接打開睇片驗收" do %><%= f.url_field :loom_url, placeholder: "https://www.loom.com/share/..." %><% end %>
         <%= f.submit "更新", class: "btn btn-secondary" %>
       </div>
     <% end %>

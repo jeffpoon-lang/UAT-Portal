@@ -147,7 +147,7 @@ class RetainerPortalTest < ActionDispatch::IntegrationTest
     sign_in_as users(:two)
     get portal_retainer_path
     assert_response :success
-    assert_match "放題訂閱", response.body
+    assert_match "專屬月費方案", response.body
     assert_match "暫停中", response.body
     assert_match "去旅行", response.body
 
