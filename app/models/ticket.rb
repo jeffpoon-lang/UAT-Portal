@@ -45,6 +45,10 @@ class Ticket < ApplicationRecord
   # 只計已儲存嘅記錄（admin 頁會 build 一條未儲存嘅做表格預設值）
   def total_minutes = logs.reject(&:new_record?).sum(&:minutes)
 
+  def acceptance_criteria_lines
+    acceptance_criteria.to_s.lines.filter_map { |line| line.strip.sub(/\A[-•*]\s*/, "").presence }
+  end
+
   # 喺同一客戶嘅「排隊中（open）」任務入面上下調優次
   def reorder_in_queue!(direction)
     return false unless status_open? && %w[up down].include?(direction.to_s)

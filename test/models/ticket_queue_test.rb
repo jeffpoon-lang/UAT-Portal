@@ -72,4 +72,12 @@ class TicketQueueTest < ActiveSupport::TestCase
     assert_not t.update(loom_url: "javascript:alert(1)")
     assert_not t.update(estimated_days: 0)
   end
+
+  test "parses acceptance_criteria into clean non-blank lines" do
+    t = @project.tickets.create!(
+      opened_by: @user, title: "驗收", body: "a",
+      acceptance_criteria: "- 填表 1 分鐘內入 Sheet\n\n• 客收到確認 Email\nAdmin 收到通知"
+    )
+    assert_equal [ "填表 1 分鐘內入 Sheet", "客收到確認 Email", "Admin 收到通知" ], t.acceptance_criteria_lines
+  end
 end

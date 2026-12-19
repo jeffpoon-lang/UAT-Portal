@@ -28,6 +28,9 @@
         <%= f.field :kind, "類別", hint: "改做「系統故障」唔計 retainer 輪數，亦唔收額外費用" do %><%= f.select :kind, Ticket::KIND_LABELS.map { |k, v| [ v, k ] } %><% end %>
         <%= f.field :priority, "優先度" do %><%= f.select :priority, Ticket::PRIORITY_LABELS.map { |k, v| [ v, k ] } %><% end %>
         <%= f.field :estimated_days, "預計交付日數（工作天）" do %><%= f.number_field :estimated_days, min: 1, max: 30 %><% end %>
+        <%= f.field :acceptance_criteria, "完成定義（做到點算完成）", optional: true, hint: "開工前寫低 2–3 條具體標準，每行一條；交貨時會並排顯示喺待驗收卡俾客對照收貨" do %>
+          <%= f.text_area :acceptance_criteria, rows: 4, placeholder: "表單提交後 1 分鐘內寫入 Google Sheet\n客人即時收到確認電郵\nAdmin 收到新提交通知" %>
+        <% end %>
         <%= f.field :loom_url, "Loom 交貨示範片連結", optional: true, hint: "請填 https:// 開頭網址，客戶喺看板可直接打開睇片驗收" do %><%= f.url_field :loom_url, placeholder: "https://www.loom.com/share/..." %><% end %>
         <%= f.submit "更新", class: "btn btn-secondary" %>
       </div>

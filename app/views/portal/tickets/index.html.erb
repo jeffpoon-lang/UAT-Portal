@@ -73,6 +73,16 @@
                 <%= link_to t.title, portal_project_ticket_path(t.project, t), class: "hover:text-accent" %>
               </p>
               <p class="mt-1 text-xs text-fg-muted"><%= t.project.name %></p>
+              <% if (criteria = t.acceptance_criteria_lines).any? %>
+                <div class="mt-2.5 border-t border-accent/20 pt-2">
+                  <p class="text-[11px] font-medium text-fg-subtle">完成定義</p>
+                  <ul class="mt-1 space-y-1 text-xs text-fg-muted">
+                    <% criteria.each do |line| %>
+                      <li class="flex items-start gap-1.5"><span class="text-accent">•</span><span><%= line %></span></li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
               <% if t.loom_url.present? %>
                 <div class="mt-3">
                   <%= link_to t.loom_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary btn-sm w-full" do %>
@@ -105,6 +115,19 @@
               <p class="mt-1.5 text-sm font-medium text-fg">
                 <%= link_to t.title, portal_project_ticket_path(t.project, t), class: "hover:text-accent" %>
               </p>
+              <% if (criteria = t.acceptance_criteria_lines).any? %>
+                <div class="mt-2.5 rounded-md border border-amber-200/80 bg-surface p-2.5">
+                  <p class="text-[11px] font-semibold text-fg-subtle">對照完成定義收貨</p>
+                  <ul class="mt-1 space-y-1 text-xs text-fg">
+                    <% criteria.each do |line| %>
+                      <li class="flex items-start gap-1.5">
+                        <%= icon("check", class: "mt-0.5 size-3 shrink-0 text-emerald-600") %>
+                        <span><%= line %></span>
+                      </li>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
               <div class="mt-3 space-y-2">
                 <% if t.loom_url.present? %>
                   <%= link_to t.loom_url, target: "_blank", rel: "noopener noreferrer", class: "btn btn-secondary btn-sm w-full" do %>
@@ -114,6 +137,7 @@
                 <%= button_to accept_portal_ticket_path(t), method: :post, class: "btn btn-success btn-sm w-full" do %>
                   <%= icon("check") %>確認收貨
                 <% end %>
+                <p class="text-center text-[11px] text-fg-subtle">有新延伸想法可開新卡排隊 · 3 個工作天無異議默認驗收</p>
               </div>
             </article>
           <% end %>
