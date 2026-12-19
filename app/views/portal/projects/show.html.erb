@@ -54,7 +54,15 @@
     <% if show_system %>
       <%= link_to portal_project_system_path(@project), class: "card card-link flex items-center gap-3 p-4" do %>
         <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><%= icon("link", class: "size-5") %></span>
-        <span class="min-w-0 flex-1"><span class="block font-medium text-fg">系統資料</span><span class="block text-sm text-fg-muted">網址、帳戶同支援資料</span></span>
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-2">
+            <span class="font-medium text-fg">系統資料</span>
+            <% if (worst = @project.worst_system_health_link) %>
+              <%= system_health_badge(worst) %>
+            <% end %>
+          </span>
+          <span class="block text-sm text-fg-muted">網址、帳戶同健康狀態</span>
+        </span>
         <%= icon("chevron-right", class: "size-4 shrink-0 text-fg-subtle") %>
       <% end %>
     <% end %>
@@ -65,6 +73,12 @@
         <%= icon("chevron-right", class: "size-4 shrink-0 text-fg-subtle") %>
       <% end %>
     <% end %>
+  </div>
+<% end %>
+
+<% if @project.system_links.any? %>
+  <div class="mb-8">
+    <%= render "portal/projects/system_health", links: SystemLink.ordered(@project.system_links), more_path: portal_project_system_path(@project) %>
   </div>
 <% end %>
 

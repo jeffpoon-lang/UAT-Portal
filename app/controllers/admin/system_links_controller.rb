@@ -32,8 +32,15 @@ class Admin::SystemLinksController < Admin::BaseController
     redirect_to admin_project_path(@project, anchor: "system-links"), notice: "已刪除「#{@link.label}」", status: :see_other
   end
 
+  # 一鍵將呢個 project 嘅所有系統標記為今日正常
+  def mark_all_healthy
+    count = @project.mark_all_systems_healthy!
+    notice = count.zero? ? "未有系統連結，冇嘢改" : "已將 #{count} 個系統標記為今日正常"
+    redirect_to admin_project_path(@project, anchor: "system-links"), notice: notice, status: :see_other
+  end
+
   private
     def set_project = @project = Project.find(params[:project_id])
     def set_link = @link = @project.system_links.find(params[:id])
-    def link_params = params.expect(system_link: [ :kind, :position, :label, :url, :account_owner, :note ])
+    def link_params = params.expect(system_link: [ :kind, :position, :label, :url, :account_owner, :note, :health_status, :uptime_note ])
 end

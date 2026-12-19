@@ -1,0 +1,26 @@
+<%= page_header "系統健康狀態", subtitle: Current.user.client&.name, crumbs: [ [ "我嘅 project", portal_projects_path ] ] %>
+
+<% if @links.empty? %>
+  <%= empty_state("未有系統資料", body: "整理好之後，系統網址、健康狀態同支援資料都會喺度列出。") %>
+<% else %>
+  <div class="space-y-8">
+    <% @projects.each do |project| %>
+      <% links = SystemLink.ordered(project.system_links) %>
+      <% next if links.empty? %>
+
+      <section aria-labelledby="project-<%= project.id %>-systems">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <h2 id="project-<%= project.id %>-systems" class="section-title"><%= project.name %></h2>
+          <%= link_to "完整系統資料", portal_project_system_path(project), class: "link text-sm" %>
+        </div>
+        <ul class="list">
+          <% links.each do |link| %>
+            <%= render "portal/systems/link_row", link: link %>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <p class="flex items-start gap-2 text-xs text-fg-subtle"><%= icon("key-round", class: "mt-0.5 size-3.5 shrink-0") %>呢頁唔會顯示任何密碼。請用你自己嘅密碼管理工具保管登入資料。</p>
+  </div>
+<% end %>

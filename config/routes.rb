@@ -46,7 +46,9 @@ Rails.application.routes.draw do
       resources :external_sign_offs, except: [ :index, :show ] do
         get :document, on: :member
       end
-      resources :system_links, except: [ :index, :show ]
+      resources :system_links, except: [ :index, :show ] do
+        post :mark_all_healthy, on: :collection
+      end
     end
     resources :sign_offs, only: [ :index, :show ] do
       post :verify, on: :collection
@@ -79,6 +81,7 @@ Rails.application.routes.draw do
         post :accept
       end
     end
+    resources :systems, only: :index
     resource :retainer, only: :show
     resource :report, only: :show
     resources :handover_items, only: :update

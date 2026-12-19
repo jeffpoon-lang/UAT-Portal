@@ -85,6 +85,19 @@ class Project < ApplicationRecord
     test_cases.where(it_status: :untested).update_all(it_status: TestCase.it_statuses.fetch("pass"), it_tested_on: on, updated_at: Time.current)
   end
 
+  # 一鍵將呢個 project 嘅所有系統連結標記為今日正常運作
+  def mark_all_systems_healthy!(at: Time.current)
+    system_links.update_all(
+      health_status: SystemLink.health_statuses.fetch("healthy"),
+      last_checked_at: at,
+      updated_at: at
+    )
+  end
+
+  def worst_system_health_link
+    system_links.max_by(&:health_severity)
+  end
+
   # 下一個 TC 編號，例如 TC-01、TC-02
   def next_test_case_code
     last = test_cases.pluck(:code).filter_map { |c| c[/\ATC-(\d+)\z/, 1]&.to_i }.max || 0
