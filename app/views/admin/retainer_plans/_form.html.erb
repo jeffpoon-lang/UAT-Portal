@@ -15,6 +15,8 @@
       <div class="input-group"><span class="input-addon">HK$</span><%= f.number_field :extra_round_hkd, min: 0, step: 50 %></div>
     <% end %>
     <%= f.field :quote_ref, "報價單編號", optional: true do %><%= f.text_field :quote_ref, class: "font-mono", placeholder: "QUO-XXX-001" %><% end %>
+    <%= f.field :stripe_customer_id, "Stripe Customer ID", optional: true do %><%= f.text_field :stripe_customer_id, class: "font-mono", placeholder: "cus_..." %><% end %>
+    <%= f.field :stripe_subscription_id, "Stripe Subscription ID", optional: true do %><%= f.text_field :stripe_subscription_id, class: "font-mono", placeholder: "sub_..." %><% end %>
   </div>
   <%= callout(:info) do %>按輪數維護：一張「修改」ticket 計一輪，系統故障唔計。放題訂閱：無限排隊落單、唔收額外輪費，每次最多處理設定上限張數嘅進行中任務，每年最多可暫停 <%= RetainerPlan::MAX_PAUSES_PER_YEAR %> 次。<% end %>
   <div class="flex gap-2 pt-2">

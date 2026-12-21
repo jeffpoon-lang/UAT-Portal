@@ -13,6 +13,18 @@ class RetainerPlan < ApplicationRecord
 
   NOTICE_BY_LABELS = { "client" => "客戶", "provider" => "服務提供者" }.freeze
   PLAN_MODE_LABELS = { "rounds" => "按輪數維護（Keep Fresh）", "buffet" => "專屬月費方案（排隊制）" }.freeze
+  STRIPE_STATUS_LABELS = {
+    "active" => "訂閱正常",
+    "trialing" => "試用期中",
+    "paused" => "已暫停",
+    "past_due" => "付款逾期",
+    "unpaid" => "未付款",
+    "canceled" => "已取消",
+    "incomplete" => "待完成付款",
+    "incomplete_expired" => "付款已過期"
+  }.freeze
+
+  normalizes :stripe_customer_id, :stripe_subscription_id, :stripe_status, with: ->(v) { v.strip.presence }
 
   # 通知終止之後自動列出嘅交接清單；兩邊各自剔自己嗰份
   DEFAULT_HANDOVER_ITEMS = [
@@ -38,6 +50,8 @@ class RetainerPlan < ApplicationRecord
   def ends_on = notice_given_on && notice_given_on + notice_days
   def notice_by_label = NOTICE_BY_LABELS[notice_given_by]
   def plan_mode_label = PLAN_MODE_LABELS.fetch(plan_mode)
+  def stripe_status_label = STRIPE_STATUS_LABELS.fetch(stripe_status, stripe_status)
+  def stripe_manageable? = StripeService.billing_configured? && stripe_customer_id.present?
 
   def current_pause = retainer_pauses.active.first
   def paused? = current_pause.present?

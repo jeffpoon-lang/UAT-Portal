@@ -70,6 +70,8 @@ class Admin::RetainerPlansController < Admin::BaseController
     end
 
     def plan_params
-      params.expect(retainer_plan: [ :plan_mode, :max_active_tickets, :monthly_fee_hkd, :included_rounds, :extra_round_hkd, :starts_on, :notice_days, :quote_ref ])
+      params.expect(retainer_plan: [ :plan_mode, :max_active_tickets, :monthly_fee_hkd, :included_rounds,
+                                       :extra_round_hkd, :starts_on, :notice_days, :quote_ref,
+                                       :stripe_customer_id, :stripe_subscription_id ])
     end
 end

@@ -26,6 +26,16 @@ module UiHelper
     "down" => :danger,
     "maintenance" => :info
   }.freeze
+  STRIPE_STATUS_TONES = {
+    "active" => :success,
+    "trialing" => :info,
+    "paused" => :warning,
+    "past_due" => :warning,
+    "unpaid" => :danger,
+    "canceled" => :neutral,
+    "incomplete" => :warning,
+    "incomplete_expired" => :danger
+  }.freeze
   HEALTH_DOT_CLASSES = {
     "healthy" => "bg-emerald-500",
     "degraded" => "bg-amber-500",
@@ -48,6 +58,12 @@ module UiHelper
   def round_status_badge(round, audience = :admin) = badge(round.status_label(audience), ROUND_TONES.fetch(round.status))
   def ticket_status_badge(ticket) = badge(ticket.status_label, TICKET_STATUS_TONES.fetch(ticket.status))
   def lead_status_badge(lead) = badge(lead.status_label, LEAD_STATUS_TONES.fetch(lead.status))
+
+  def stripe_status_badge(plan)
+    return if plan.stripe_status.blank?
+
+    badge(plan.stripe_status_label, STRIPE_STATUS_TONES.fetch(plan.stripe_status, :neutral))
+  end
 
   def system_health_dot(link)
     tag.span("", class: "inline-block size-2 shrink-0 rounded-full #{HEALTH_DOT_CLASSES.fetch(link.health_status)}", "aria-hidden": true)

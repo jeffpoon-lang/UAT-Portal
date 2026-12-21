@@ -23,6 +23,16 @@
         <% end %>
         <div><dt class="text-xs text-fg-subtle">開始日</dt><dd class="mt-0.5 font-semibold text-fg tabular"><%= plan.starts_on %></dd></div>
         <div><dt class="text-xs text-fg-subtle">通知期</dt><dd class="mt-0.5 font-semibold text-fg"><%= plan.notice_days %> 日<% if plan.quote_ref.present? %> <span class="code-chip ml-1"><%= plan.quote_ref %></span><% end %></dd></div>
+        <% if plan.stripe_status.present? || plan.stripe_customer_id.present? || plan.stripe_subscription_id.present? %>
+          <div class="col-span-2">
+            <dt class="text-xs text-fg-subtle">Stripe 訂閱</dt>
+            <dd class="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+              <%= stripe_status_badge(plan) %>
+              <% if plan.stripe_customer_id.present? %><span class="code-chip"><%= plan.stripe_customer_id %></span><% end %>
+              <% if plan.stripe_subscription_id.present? %><span class="code-chip"><%= plan.stripe_subscription_id %></span><% end %>
+            </dd>
+          </div>
+        <% end %>
       </dl>
 
       <%= render "shared/retainer_usage", plan: plan, today: Date.current, framed: false %>

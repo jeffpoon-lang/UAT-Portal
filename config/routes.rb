@@ -7,6 +7,10 @@ Rails.application.routes.draw do
     resources :consult_leads, only: :create
   end
 
+  namespace :webhooks do
+    post :stripe, to: "stripe#create"
+  end
+
   namespace :admin do
     root "dashboard#show"
     resources :leads, only: [ :index, :show, :update ] do
@@ -82,7 +86,9 @@ Rails.application.routes.draw do
       end
     end
     resources :systems, only: :index
-    resource :retainer, only: :show
+    resource :retainer, only: :show do
+      post :billing_portal
+    end
     resource :report, only: :show
     resources :handover_items, only: :update
   end
