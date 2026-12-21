@@ -41,3 +41,5 @@ en:
       system_link:
         label: 名稱
         url: 網址
+        health_status: 健康狀態
+        uptime_note: 巡檢備註

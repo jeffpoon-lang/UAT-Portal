@@ -2,9 +2,9 @@
 module UiHelper
   # Literal class names so Tailwind finds every one of them
   BADGE_CLASSES = {
-    neutral: "badge badge-neutral", accent: "badge badge-accent", success: "badge badge-success",
-    warning: "badge badge-warning", danger: "badge badge-danger", violet: "badge badge-violet",
-    danger_solid: "badge badge-danger-solid"
+    neutral: "badge badge-neutral", accent: "badge badge-accent", info: "badge badge-info",
+    success: "badge badge-success", warning: "badge badge-warning", danger: "badge badge-danger",
+    violet: "badge badge-violet", danger_solid: "badge badge-danger-solid"
   }.freeze
 
   RESULT_TONES = { "pending" => :neutral, "pass" => :success, "fail" => :danger, "blocked" => :warning }.freeze
@@ -19,6 +19,18 @@ module UiHelper
     "zoom2_demo" => :warning,
     "won" => :success,
     "declined" => :neutral
+  }.freeze
+  HEALTH_TONES = {
+    "healthy" => :success,
+    "degraded" => :warning,
+    "down" => :danger,
+    "maintenance" => :info
+  }.freeze
+  HEALTH_DOT_CLASSES = {
+    "healthy" => "bg-emerald-500",
+    "degraded" => "bg-amber-500",
+    "down" => "bg-red-500",
+    "maintenance" => "bg-sky-500"
   }.freeze
 
   # Times are shown in UK time, where the developer works
@@ -36,6 +48,16 @@ module UiHelper
   def round_status_badge(round, audience = :admin) = badge(round.status_label(audience), ROUND_TONES.fetch(round.status))
   def ticket_status_badge(ticket) = badge(ticket.status_label, TICKET_STATUS_TONES.fetch(ticket.status))
   def lead_status_badge(lead) = badge(lead.status_label, LEAD_STATUS_TONES.fetch(lead.status))
+
+  def system_health_dot(link)
+    tag.span("", class: "inline-block size-2 shrink-0 rounded-full #{HEALTH_DOT_CLASSES.fetch(link.health_status)}", "aria-hidden": true)
+  end
+
+  def system_health_badge(link)
+    tag.span(class: BADGE_CLASSES.fetch(HEALTH_TONES.fetch(link.health_status))) do
+      safe_join([ system_health_dot(link), link.health_status_label ])
+    end
+  end
 
   def ticket_badges(ticket)
     safe_join([

@@ -109,9 +109,14 @@
 
   <aside class="space-y-8">
     <section id="system-links" aria-labelledby="system-heading">
-      <div class="mb-3 flex items-center justify-between gap-3">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 id="system-heading" class="section-title">系統資料</h2>
-        <%= link_to new_admin_project_system_link_path(@project), class: "btn btn-secondary btn-sm" do %><%= icon("plus") %>加連結<% end %>
+        <div class="flex flex-wrap items-center gap-2">
+          <% if @project.system_links.any? %>
+            <%= button_to mark_all_healthy_admin_project_system_links_path(@project), form_class: "inline", class: "btn btn-ghost btn-sm" do %><%= icon("circle-check") %>全部標記今日正常<% end %>
+          <% end %>
+          <%= link_to new_admin_project_system_link_path(@project), class: "btn btn-secondary btn-sm" do %><%= icon("plus") %>加連結<% end %>
+        </div>
       </div>
       <% links = SystemLink.grouped(@project.system_links) %>
       <% if links.empty? %>
@@ -123,9 +128,14 @@
             <% group.each do |link| %>
               <div class="flex items-start gap-2 px-4 py-2.5">
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium text-fg"><%= link.label %></p>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="truncate text-sm font-medium text-fg"><%= link.label %></p>
+                    <%= system_health_badge(link) %>
+                  </div>
                   <% if link.url %><p class="truncate font-mono text-xs text-fg-subtle"><%= link_to link.url, link.url, target: "_blank", rel: "noopener noreferrer", class: "hover:text-accent" %></p><% end %>
                   <% if link.account_owner.present? %><p class="truncate text-xs text-fg-muted">帳戶：<%= link.account_owner %></p><% end %>
+                  <% if link.uptime_note.present? %><p class="mt-0.5 text-xs text-fg-muted"><%= link.uptime_note %></p><% end %>
+                  <% if link.last_checked_at %><p class="mt-0.5 text-xs text-fg-subtle">上次巡檢：<%= time_ago_zh(link.last_checked_at) %></p><% end %>
                 </div>
                 <%= link_to edit_admin_project_system_link_path(@project, link), class: "btn btn-ghost btn-sm btn-icon", "aria-label": "改「#{link.label}」" do %><%= icon("pencil") %><% end %>
                 <%= button_to admin_project_system_link_path(@project, link), method: :delete, form_class: "inline", class: "btn btn-ghost btn-sm btn-icon hover:text-red-700",

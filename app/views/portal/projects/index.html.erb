@@ -10,4 +10,9 @@
             extra: (badge("輪到你測試", :accent) if project.open_round) %>
     <% end %>
   </div>
+  <% if @system_links.any? %>
+    <div class="mt-8">
+      <%= render "portal/projects/system_health", links: @system_links, more_path: portal_systems_path, show_project: @projects.size > 1 %>
+    </div>
+  <% end %>
 <% end %>

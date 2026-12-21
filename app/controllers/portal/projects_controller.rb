@@ -1,6 +1,7 @@
 class Portal::ProjectsController < Portal::BaseController
   def index
-    @projects = project_scope.order(updated_at: :desc)
+    @projects = project_scope.includes(:system_links).order(updated_at: :desc)
+    @system_links = SystemLink.ordered(@projects.flat_map(&:system_links))
   end
 
   def show
