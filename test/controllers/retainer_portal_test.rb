@@ -198,4 +198,90 @@ class RetainerPortalTest < ActionDispatch::IntegrationTest
     assert_match "今年已達暫停上限", flash[:alert]
     assert_not plan.reload.paused?
   end
+
+  test "portal billing portal button respects graceful degradation and redirects when configured" do
+    plan = @client.create_retainer_plan!(
+      plan_mode: :buffet, monthly_fee_hkd: 9800, included_rounds: 0, extra_round_hkd: 0,
+      starts_on: Date.current.beginning_of_month, notice_days: 30,
+      stripe_customer_id: "cus_portal_001", stripe_subscription_id: "sub_portal_001", stripe_status: "active"
+    )
+
+    sign_in_as users(:two)
+
+    # Without STRIPE_SECRET_KEY: page works normally, button hidden, POST shows friendly alert
+    with_env("STRIPE_SECRET_KEY" => nil) do
+      get portal_retainer_path
+      assert_response :success
+      assert_no_match "管理訂閱／換卡／暫停", response.body
+      assert_match "訂閱正常", response.body
+
+      post billing_portal_portal_retainer_path
+      assert_redirected_to portal_retainer_path
+      assert_equal "未啟用網上訂閱管理", flash[:alert]
+    end
+
+    # With STRIPE_SECRET_KEY but no stripe_customer_id: button hidden
+    plan.update!(stripe_customer_id: nil)
+    with_env("STRIPE_SECRET_KEY" => "sk_test_123") do
+      get portal_retainer_path
+      assert_response :success
+      assert_no_match "管理訂閱／換卡／暫停", response.body
+    end
+
+    # With both configured: button shown and redirects to Stripe Billing Portal URL
+    plan.update!(stripe_customer_id: "cus_portal_001")
+    with_env("STRIPE_SECRET_KEY" => "sk_test_123") do
+      get portal_retainer_path
+      assert_response :success
+      assert_match "管理訂閱／換卡／暫停", response.body
+
+      with_stubbed_method(StripeService, :create_billing_portal_session, ->(**) { "https://billing.stripe.com/p/session/test_999" }) do
+        post billing_portal_portal_retainer_path
+        assert_redirected_to "https://billing.stripe.com/p/session/test_999"
+      end
+
+      with_stubbed_method(StripeService, :create_billing_portal_session, ->(**) { raise StripeService::Error, "Stripe timeout" }) do
+        post billing_portal_portal_retainer_path
+        assert_redirected_to portal_retainer_path
+        assert_match "Stripe timeout", flash[:alert]
+      end
+    end
+  end
+
+  test "admin can save optional Stripe customer and subscription IDs on retainer plan" do
+    sign_in_as users(:one)
+    post admin_client_retainer_plan_path(@client), params: { retainer_plan: {
+      plan_mode: "buffet", max_active_tickets: 1, monthly_fee_hkd: 9800,
+      included_rounds: 0, extra_round_hkd: 0, starts_on: Date.current.beginning_of_month, notice_days: 30,
+      stripe_customer_id: " cus_admin_1 ", stripe_subscription_id: " sub_admin_1 "
+    } }
+    assert_redirected_to admin_client_path(@client)
+
+    plan = @client.reload.retainer_plan
+    assert_equal "cus_admin_1", plan.stripe_customer_id
+    assert_equal "sub_admin_1", plan.stripe_subscription_id
+
+    get admin_client_path(@client)
+    assert_response :success
+    assert_match "cus_admin_1", response.body
+    assert_match "sub_admin_1", response.body
+  end
+
+  private
+    def with_env(overrides)
+      previous = overrides.keys.index_with { |k| ENV[k] }
+      overrides.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+      yield
+    ensure
+      previous.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+    end
+
+    def with_stubbed_method(klass, method_name, callable)
+      sc = klass.singleton_class
+      original = klass.method(method_name)
+      sc.define_method(method_name, callable)
+      yield
+    ensure
+      sc.define_method(method_name, original)
+    end
 end
